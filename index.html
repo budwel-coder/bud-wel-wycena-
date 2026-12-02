@@ -854,6 +854,7 @@ select option{background:#1c221c;color:#f5f2ea}
         Repozytorium: <b>budwel-coder/bud-wel-wycena-</b>. Dane będą zapisywane w osobnej gałęzi <b>budwel-data</b>, aby nie uruchamiać publikacji strony z gałęzią główną. Zawartość kopii jest szyfrowana w przeglądarce przed wysłaniem.
       </div>
       <div class="actions">
+        <button type="button" class="secondary" id="ghTest">Sprawdź połączenie z GitHub</button>
         <button type="button" id="ghPush">Zapisz wszystko w GitHub</button>
         <button type="button" class="secondary" id="ghPull">Pobierz dane z GitHub</button>
       </div>
@@ -1275,7 +1276,7 @@ $('importFile').onchange=async e=>{
  async function ghRequest(path,token,options={}){
    const response=await fetch(GH_API+path,{...options,headers:{...ghHeaders(token),...(options.headers||{})}});
    const data=await response.json().catch(()=>({}));
-   if(!response.ok){const message=data.message||('Błąd GitHub API: '+response.status);throw new Error(message);}
+   if(!response.ok){const message=data.message||('Błąd GitHub API: '+response.status);const error=new Error(message);error.status=response.status;throw error;}
    return data;
  }
  async function ghEnsureBranch(token){
@@ -1310,6 +1311,26 @@ $('importFile').onchange=async e=>{
    if(!window.crypto||!crypto.subtle){ghStatus('Szyfrowanie wymaga bezpiecznego połączenia HTTPS.',true);return null;}
    return {token,password};
  }
+ $('ghTest').onclick=async()=>{
+   const token=$('ghToken').value.trim();
+   if(!token){ghStatus('Wklej token GitHub.',true);return;}
+   const button=$('ghTest');button.disabled=true;ghStatus('Sprawdzam token i dostęp do repozytorium…');
+   try{
+     const user=await ghRequest('/user',token);
+     const repo=await ghRequest('/repos/'+GH_OWNER+'/'+GH_REPO,token);
+     if(repo.full_name.toLowerCase()!==(GH_OWNER+'/'+GH_REPO).toLowerCase())throw new Error('Token otworzył inne repozytorium niż oczekiwane.');
+     ghStatus('Połączenie działa. GitHub rozpoznał konto '+user.login+' i udostępnił repozytorium '+repo.full_name+'. Możesz teraz wykonać zapis.');
+   }catch(error){
+     const message=String(error.message||error);
+     if(message==='Bad credentials'||message.toLowerCase().includes('bad credentials')){
+       ghStatus('GitHub odrzuca token (401 Bad credentials). Wklej ponownie wartość tokenu skopiowaną podczas jego tworzenia. Nie wklejaj nazwy tokenu ani jego identyfikatora.',true);
+     }else if(message.includes('Not Found')){
+       ghStatus('Token został rozpoznany, ale repozytorium nie jest dostępne dla tego tokenu. Sprawdź właściciela i wybrane repozytorium.',true);
+     }else{
+       ghStatus('Test połączenia nie powiódł się: '+message,true);
+     }
+   }finally{button.disabled=false;}
+ };
  $('ghPush').onclick=async()=>{
    const credentials=ghValidateCredentials();if(!credentials)return;
    const button=$('ghPush');button.disabled=true;ghStatus('Przygotowuję i szyfruję pełną kopię danych…');
