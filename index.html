@@ -836,6 +836,32 @@ select option{background:#1c221c;color:#f5f2ea}
 </section>
 <section id="settingsView" class="card settings-view" hidden>
   <h2>Ustawienia i baza danych</h2>
+  <details class="settings-section" open>
+    <summary><span class="section-title">Synchronizacja z GitHub</span><span class="section-hint">Kopia całej bazy na innych urządzeniach</span></summary>
+    <div class="contractor-manager" style="margin-top:12px">
+      <p class="muted">Synchronizacja obejmuje cennik, kategorie, podkategorie, usługi, zapisane wyceny, klientów i kontrahentów, koszty, ustawienia oraz terminarz.</p>
+      <div class="fields">
+        <div class="wide">
+          <label for="ghToken">Token GitHub (Fine-grained Personal Access Token)</label>
+          <input id="ghToken" type="password" autocomplete="off" placeholder="Wklej token GitHub — nie będzie zapisywany">
+        </div>
+        <div class="wide">
+          <label for="ghPassphrase">Hasło szyfrowania kopii</label>
+          <input id="ghPassphrase" type="password" autocomplete="new-password" placeholder="Użyj długiego, unikalnego hasła (min. 12 znaków)">
+        </div>
+      </div>
+      <div class="muted" style="margin:8px 0">
+        Repozytorium: <b>budwel-coder/bud-wel-wycena-</b>. Dane będą zapisywane w osobnej gałęzi <b>budwel-data</b>, aby nie uruchamiać publikacji strony z gałęzią główną. Zawartość kopii jest szyfrowana w przeglądarce przed wysłaniem.
+      </div>
+      <div class="actions">
+        <button type="button" id="ghPush">Zapisz wszystko w GitHub</button>
+        <button type="button" class="secondary" id="ghPull">Pobierz dane z GitHub</button>
+      </div>
+      <div class="status" id="ghStatus" role="status" aria-live="polite"></div>
+      <p class="muted" style="font-size:12px;margin-top:8px">Token jest używany tylko w bieżącej sesji i nie trafia do kopii. Hasło szyfruje dane — zapamiętaj je, ponieważ bez niego nie będzie można odczytać kopii na innym urządzeniu.</p>
+    </div>
+  </details>
+
   <p class="muted">Zarządzanie cennikiem jest tutaj oddzielone od codziennego tworzenia wycen.</p>
   <details class="settings-section"><summary><span class="section-title">Baza klientów i kontrahentów</span><span class="section-hint">Dane kontaktowe i odległości</span></summary>
   <section class="contractor-manager">
@@ -1220,7 +1246,113 @@ $('importFile').onchange=async e=>{
  }catch(err){alert('Nie udało się przywrócić kopii: '+err.message);}
  finally{e.target.value='';}
 };
+
+ // --- Bezpieczna synchronizacja całej bazy z GitHub ---
+ const GH_OWNER='budwel-coder', GH_REPO='bud-wel-wycena-', GH_BRANCH='budwel-data';
+ const GH_FILE='data/budwel-backup.enc.json';
+ const GH_API='https://api.github.com';
+ const ghStatus=(message,isError=false)=>{const el=$('ghStatus');if(el){el.textContent=message;el.style.color=isError?'#b42318':'inherit';}};
+ const bytesToB64=bytes=>{let binary='';for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(binary);};
+ const b64ToBytes=value=>Uint8Array.from(atob(value),c=>c.charCodeAt(0));
+ const utf8ToB64=value=>bytesToB64(new TextEncoder().encode(value));
+ const b64ToUtf8=value=>new TextDecoder().decode(b64ToBytes(value));
+ async function ghEncryptBackup(backup,password){
+   const enc=new TextEncoder(),salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+   const material=await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveKey']);
+   const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:310000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt']);
+   const encrypted=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(JSON.stringify(backup)));
+   return {format:'BUDWEL-GITHUB-ENCRYPTED-1',algorithm:'AES-GCM-256/PBKDF2-SHA256',iterations:310000,salt:bytesToB64(salt),iv:bytesToB64(iv),ciphertext:bytesToB64(new Uint8Array(encrypted))};
+ }
+ async function ghDecryptBackup(envelope,password){
+   if(envelope.format!=='BUDWEL-GITHUB-ENCRYPTED-1')throw new Error('Plik w GitHub ma nieznany format.');
+   const enc=new TextEncoder(),salt=b64ToBytes(envelope.salt),iv=b64ToBytes(envelope.iv),cipher=b64ToBytes(envelope.ciphertext);
+   const material=await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveKey']);
+   const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:envelope.iterations||310000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['decrypt']);
+   const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,cipher);
+   return JSON.parse(new TextDecoder().decode(plain));
+ }
+ function ghHeaders(token){return {'Accept':'application/vnd.github+json','Authorization':'Bearer '+token,'X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'};}
+ async function ghRequest(path,token,options={}){
+   const response=await fetch(GH_API+path,{...options,headers:{...ghHeaders(token),...(options.headers||{})}});
+   const data=await response.json().catch(()=>({}));
+   if(!response.ok){const message=data.message||('Błąd GitHub API: '+response.status);throw new Error(message);}
+   return data;
+ }
+ async function ghEnsureBranch(token){
+   try{await ghRequest('/repos/'+GH_OWNER+'/'+GH_REPO+'/git/ref/heads/'+GH_BRANCH,token);return;}
+   catch(error){if(!String(error.message).includes('Not Found'))throw error;}
+   const main=await ghRequest('/repos/'+GH_OWNER+'/'+GH_REPO+'/git/ref/heads/main',token);
+   try{
+     await ghRequest('/repos/'+GH_OWNER+'/'+GH_REPO+'/git/refs',token,{method:'POST',body:JSON.stringify({ref:'refs/heads/'+GH_BRANCH,sha:main.object.sha})});
+   }catch(error){
+     // Jeśli gałąź utworzyła się równolegle na innym urządzeniu, sprawdź ją ponownie.
+     await ghRequest('/repos/'+GH_OWNER+'/'+GH_REPO+'/git/ref/heads/'+GH_BRANCH,token);
+   }
+ }
+ function ghCollectBackup(){
+   const storage={};
+   for(let i=0;i<localStorage.length;i++){
+     const key=localStorage.key(i);
+     if(key&&key.startsWith('budwel_'))storage[key]=localStorage.getItem(key);
+   }
+   storage.budwel_catalog_full=JSON.stringify(CATALOG);
+   storage.budwel_subcategories=JSON.stringify(SUBCATS);
+   storage.budwel_contractors=JSON.stringify(contractors);
+   storage.budwel_fixed_costs=JSON.stringify(fixedCosts);
+   storage.budwel_appointments=JSON.stringify(appointments);
+   storage.budwel_current=JSON.stringify(getState());
+   return {format:'BUDWEL-BACKUP-2',app:'BUD-WEL',createdAt:new Date().toISOString(),storage,current:getState(),appointments};
+ }
+ function ghValidateCredentials(){
+   const token=$('ghToken').value.trim(),password=$('ghPassphrase').value;
+   if(!token){ghStatus('Wklej token GitHub.',true);return null;}
+   if(password.length<12){ghStatus('Hasło szyfrowania musi mieć co najmniej 12 znaków.',true);return null;}
+   if(!window.crypto||!crypto.subtle){ghStatus('Szyfrowanie wymaga bezpiecznego połączenia HTTPS.',true);return null;}
+   return {token,password};
+ }
+ $('ghPush').onclick=async()=>{
+   const credentials=ghValidateCredentials();if(!credentials)return;
+   const button=$('ghPush');button.disabled=true;ghStatus('Przygotowuję i szyfruję pełną kopię danych…');
+   try{
+     await ghEnsureBranch(credentials.token);
+     const apiPath='/repos/'+GH_OWNER+'/'+GH_REPO+'/contents/'+GH_FILE;
+     let existing=null;
+     try{existing=await ghRequest(apiPath+'?ref='+encodeURIComponent(GH_BRANCH),credentials.token);}
+     catch(error){if(!String(error.message).includes('Not Found'))throw error;}
+     if(existing&&!confirm('W GitHub istnieje już kopia. Zastąpić ją aktualnymi danymi z tego urządzenia?')){ghStatus('Zapis anulowany.');return;}
+     const backup=ghCollectBackup(),encrypted=await ghEncryptBackup(backup,credentials.password);
+     const body={message:'BUD-WEL: zaszyfrowana synchronizacja danych',content:utf8ToB64(JSON.stringify(encrypted)),branch:GH_BRANCH};
+     if(existing&&existing.sha)body.sha=existing.sha;
+     await ghRequest(apiPath,credentials.token,{method:'PUT',body:JSON.stringify(body)});
+     ghStatus('Gotowe. Cała baza została zaszyfrowana i zapisana w GitHub (gałąź '+GH_BRANCH+').');
+   }catch(error){ghStatus('Nie udało się zapisać: '+error.message,true);}
+   finally{button.disabled=false;}
+ };
+ $('ghPull').onclick=async()=>{
+   const credentials=ghValidateCredentials();if(!credentials)return;
+   const button=$('ghPull');button.disabled=true;ghStatus('Pobieram zaszyfrowaną kopię z GitHub…');
+   try{
+     const apiPath='/repos/'+GH_OWNER+'/'+GH_REPO+'/contents/'+GH_FILE;
+     const remote=await ghRequest(apiPath+'?ref='+encodeURIComponent(GH_BRANCH),credentials.token);
+     if(remote.encoding!=='base64'||!remote.content)throw new Error('Nieprawidłowa zawartość pliku kopii.');
+     const envelope=JSON.parse(b64ToUtf8(remote.content.replace(/\n/g,'')));
+     const backup=await ghDecryptBackup(envelope,credentials.password);
+     if(backup.format!=='BUDWEL-BACKUP-2'||!backup.storage||typeof backup.storage!=='object')throw new Error('Odszyfrowane dane nie są poprawną kopią BUD-WEL.');
+     if(!confirm('Przywrócić kopię z '+(backup.createdAt||'nieznanej daty')+'? Dane na tym urządzeniu zostaną zastąpione danymi z GitHub.')){ghStatus('Pobieranie anulowane.');return;}
+     Object.keys(localStorage).filter(k=>k.startsWith('budwel_')).forEach(k=>localStorage.removeItem(k));
+     Object.entries(backup.storage).forEach(([key,value])=>{if(key.startsWith('budwel_')&&typeof value==='string')localStorage.setItem(key,value);});
+     if(backup.current)localStorage.setItem('budwel_current',JSON.stringify(backup.current));
+     if(Array.isArray(backup.appointments))localStorage.setItem('budwel_appointments',JSON.stringify(backup.appointments));
+     ghStatus('Dane pobrane. Odświeżam aplikację…');
+     location.reload();
+   }catch(error){
+     const message=error.name==='OperationError'?'Nieprawidłowe hasło szyfrowania lub uszkodzona kopia.':error.message;
+     ghStatus('Nie udało się pobrać danych: '+message,true);
+   }finally{button.disabled=false;}
+ };
+
 $('previewQuote').onclick=()=>{totals();switchTab('preview');};$('backToQuote').onclick=()=>switchTab('quote');init();renderFixedCosts();calcCosts();
+ try{const savedCurrent=localStorage.getItem('budwel_current');if(savedCurrent){const parsed=JSON.parse(savedCurrent);if(parsed&&Array.isArray(parsed.lines))setState(parsed);}}catch(e){console.warn('Nie udało się odtworzyć bieżącej wyceny',e);}
 renderCalendar();renderAppointmentList();
 if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script></body></html>
