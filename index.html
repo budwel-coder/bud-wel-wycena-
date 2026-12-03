@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#172b4d"><title>BUD-WEL — Wyceny</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" sizes="64x64" href="favicon-64.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BUD-WEL">
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f4f7fb"><title>BUD-WEL — Wyceny</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" sizes="64x64" href="favicon-64.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BUD-WEL">
 <style>
 :root{--navy:#172b4d;--blue:#2457a7;--bg:#f3f5f8;--line:#dfe5ed;--muted:#64748b;--green:#16845b}
 *{box-sizing:border-box}body{margin:0;font:15px system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:#172033}
@@ -683,8 +683,115 @@ header{position:relative}
 }
 </style>
 
+
+<style id="budwel-unified-interface-110">
+:root{--navy:#24436b;--blue:#2868b2;--bg:#f4f7fb;--line:#d8e2ee;--muted:#596b80;--green:#16845b;color-scheme:light}
+body{background:#f4f7fb!important;color:#1c2b3d!important;letter-spacing:0!important}
+header{background:#ffffff!important;color:#1e3552!important;border-bottom:1px solid #d8e2ee!important;box-shadow:0 3px 14px rgba(35,65,100,.08)!important;backdrop-filter:none!important}
+header h1,header small{color:#1e3552!important}
+.card{background:#fff!important;border:1px solid #d8e2ee!important;box-shadow:0 3px 14px rgba(35,65,100,.07)!important;color:#1c2b3d!important}
+h1,h2,h3,h4,p,span,div{ }
+label{color:#42566e!important}
+input,select,textarea{background:#fff!important;color:#1c2b3d!important;border-color:#c5d3e2!important}
+input::placeholder,textarea::placeholder{color:#8292a5!important}
+button{background:#2868b2!important;color:#fff!important;box-shadow:0 1px 2px rgba(20,50,90,.12)}
+button.secondary{background:#eaf1f8!important;color:#284766!important;border:1px solid #d4e0ed!important}
+button.danger{background:#fff0ef!important;color:#a52a2a!important;border:1px solid #f1ceca!important}
+button.green{background:#16845b!important;color:#fff!important}
+.result{background:#fff!important;color:#1c2b3d!important;border-bottom-color:#e7edf4!important}
+.result:hover{background:#f0f6fd!important}
+.result.selected{background:#e7f1ff!important;outline:2px solid #8bb8ed!important;box-shadow:inset 4px 0 0 #3478c8!important}
+.result.selected b,.result.selected strong{color:#173e6b!important}
+.result.selected small{color:#4d6682!important}
+.catalog-tools{background:#f7faff!important;border-color:#cbd9e8!important}
+.catalog-tools summary{color:#2868b2!important}
+.results{background:#fff!important;border-color:#d8e2ee!important}
+table{color:#1c2b3d!important}th{color:#52677f!important}th,td{border-bottom-color:#e4ebf3!important}
+.grand{color:#24436b!important}
+.status{color:#14734f!important}
+@media(prefers-color-scheme:dark){body{color-scheme:light!important}}
+</style>
+
+<style id="budwel-unified-interface-110">
+:root{--ui-bg:#f3f6fb;--ui-card:#ffffff;--ui-line:#dce5ef;--ui-ink:#20344b;--ui-muted:#66788d;--ui-blue:#2d6fb7;--ui-blue-soft:#edf4fc;--ui-radius:16px}
+body{background:var(--ui-bg)!important;color:var(--ui-ink)!important;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}
+.wrap{max-width:1440px!important}
+.card,.contractor-manager,.soft-panel,.catalog-tools,.results,.calendar-grid,.calendar-list,.preview-toolbar,.settings-section,.quote-details,.totals{border-radius:var(--ui-radius)!important}
+.card{background:var(--ui-card)!important;border:1px solid var(--ui-line)!important;box-shadow:0 4px 18px rgba(34,58,86,.055)!important;padding:20px!important}
+.card h2,.card h3,.contractor-manager h3{color:#24496f!important;letter-spacing:-.02em!important}
+.card h2{font-size:1.18rem!important;margin:0 0 16px!important;padding-bottom:11px!important;border-bottom:1px solid #e8eef5!important}
+.card h3{font-size:1rem!important}
+.muted,.card p.muted,.settings-hint{color:var(--ui-muted)!important}
+label{display:block!important;font-weight:600!important;color:#425a74!important;margin-bottom:6px!important}
+input,select,textarea{border:1px solid #ccd9e7!important;border-radius:10px!important;min-height:42px!important;padding:10px 12px!important;background:#fff!important;box-shadow:inset 0 1px 2px rgba(20,40,60,.025)!important}
+input:focus,select:focus,textarea:focus{outline:3px solid rgba(45,111,183,.13)!important;border-color:#6b9ed2!important}
+button{border-radius:10px!important;font-weight:650!important;min-height:40px!important;transition:background .15s,box-shadow .15s,transform .15s!important}
+button:hover{transform:translateY(-1px)!important;box-shadow:0 5px 13px rgba(35,75,120,.13)!important}
+button.secondary{background:#edf3fa!important;color:#294c70!important;border:1px solid #d6e1ed!important}
+.app-nav{display:flex!important;gap:8px!important;padding:8px!important;margin:18px 0!important;background:#e8eef6!important;border:1px solid #dce5ef!important;border-radius:14px!important}
+.app-nav .nav-btn{background:transparent!important;color:#52677f!important;box-shadow:none!important}
+.app-nav .nav-btn.active{background:#fff!important;color:#245b91!important;box-shadow:0 2px 8px rgba(30,60,90,.09)!important}
+.results,.calendar-grid,.calendar-list,.contractor-manager,.soft-panel,.catalog-tools{background:#f8fafd!important;border:1px solid var(--ui-line)!important;padding:14px!important}
+.result{border-radius:9px!important;margin:3px 0!important;padding:11px 12px!important}
+.result.selected{background:#eaf3ff!important;outline:1px solid #9bbde2!important}
+.settings-section{background:#f8fafd!important;border:1px solid var(--ui-line)!important;padding:14px!important;margin:12px 0!important}
+.settings-section>summary,.quote-details>summary{font-weight:700!important;color:#2d5f91!important;padding:5px 2px!important;cursor:pointer!important}
+.tablewrap{border:1px solid var(--ui-line)!important;border-radius:12px!important;overflow:auto!important}
+table{border-collapse:separate!important;border-spacing:0!important}th{background:#f2f6fb!important;color:#50657d!important;font-weight:700!important}th,td{padding:11px 10px!important;border-bottom:1px solid #e7edf4!important}
+.totals{background:#f6f9fd!important;border:1px solid var(--ui-line)!important;padding:16px!important}
+.grand{color:#245b91!important;font-weight:800!important}
+.status{background:#edf8f2!important;border-radius:9px!important;padding:8px 10px!important}
+@media(max-width:760px){.card{padding:15px!important}.app-nav{overflow-x:auto}.app-nav button{white-space:nowrap;flex:1 0 auto}.settings-section,.contractor-manager{padding:12px!important}}
+</style>
+
+
+<style id="budwel-calendar-light-110">
+/* Jasny, spójny terminarz – BUD-WEL 1.10 */
+#calendarView{background:#fff!important;color:#20344b!important}
+#calendarView .calendar-toolbar .month-title{color:#245b91!important}
+#calendarView .calendar-grid{background:#fff!important;border:1px solid #dce5ef!important;border-radius:14px!important;padding:0!important;gap:0!important;overflow:hidden!important}
+#calendarView .calendar-weekday{background:#edf4fc!important;color:#385675!important;border-right:1px solid #dce5ef!important;border-bottom:1px solid #dce5ef!important}
+#calendarView .calendar-day{background:#fff!important;color:#20344b!important;border-right:1px solid #e3eaf2!important;border-bottom:1px solid #e3eaf2!important}
+#calendarView .calendar-day-number{color:#344d68!important;font-weight:700!important}
+#calendarView .calendar-day.outside{background:#f5f7fa!important;opacity:1!important}
+#calendarView .calendar-day.outside .calendar-day-number{color:#9aa8b7!important}
+#calendarView .calendar-day.today{background:#f0f6ff!important;box-shadow:inset 0 0 0 2px #78a8dc!important}
+#calendarView .calendar-event{background:#edf4fc!important;color:#245b91!important;border:1px solid #c9dced!important;border-radius:7px!important;box-shadow:none!important}
+#calendarView .calendar-event.status-w-trakcie{background:#e8f6ef!important;color:#176b49!important;border-color:#b9e2cd!important}
+#calendarView .calendar-event.status-zakończone{background:#f0f2f5!important;color:#5d6875!important;border-color:#d8dfe7!important}
+#calendarView .calendar-list-row{background:#fff!important;color:#20344b!important;border:1px solid #dce5ef!important}
+#calendarView .calendar-list-row small{color:#66788d!important}
+#calendarView .calendar-form{color:#20344b!important}
+@media(max-width:700px){#calendarView .calendar-day{min-height:82px!important}}
+</style>
+
+
+<style id="budwel-unified-settings-111">
+/* BUD-WEL 1.11 — ujednolicenie sekcji przeglądania cennika */
+#settingsView .settings-tree{background:#fff!important;border:1px solid #dce5ef!important;border-radius:16px!important;padding:18px!important;box-shadow:0 4px 18px rgba(34,58,86,.055)!important;color:#20344b!important}
+#settingsView .settings-tree .settings-section{background:#fff!important;border:1px solid #dce5ef!important;border-radius:14px!important;color:#20344b!important}
+#settingsView .settings-tree .settings-section>summary{color:#2d5f91!important}
+#settingsView .settings-tree .section-title{color:#24496f!important}
+#settingsView .settings-tree .section-hint{color:#66788d!important}
+#settingsView .settings-tree .settings-section>summary:before{background:#edf4fc!important;color:#2868b2!important}
+#settingsView .catalog-tree{background:#f8fafd!important;border:1px solid #dce5ef!important;border-radius:12px!important;padding:10px!important}
+#settingsView .tree-category{background:#fff!important;border:1px solid #dce5ef!important;border-radius:10px!important;box-shadow:0 1px 4px rgba(34,58,86,.04)!important}
+#settingsView .tree-category>summary{background:#f2f6fb!important;color:#24496f!important}
+#settingsView .tree-category>summary small{color:#66788d!important}
+#settingsView .tree-subcategory{background:#f8fafd!important;border-left:3px solid #8bb5df!important;border-radius:0 8px 8px 0!important}
+#settingsView .tree-subcategory>summary{color:#365b80!important}
+#settingsView .tree-subcategory>summary small{color:#66788d!important}
+#settingsView .tree-subcategory li{color:#20344b!important;border-top:1px solid #e4ebf3!important}
+#settingsView .tree-subcategory li small,#settingsView .tree-empty{color:#66788d!important}
+#settingsView .catalog-price-row{background:#fff!important;border:1px solid #dce5ef!important;color:#20344b!important}
+#settingsView .catalog-price-row b{color:#20344b!important}
+#settingsView .catalog-price-row small{color:#66788d!important}
+#settingsView .price-edit{color:#52677f!important}
+#settingsView .price-edit input{background:#fff!important;color:#20344b!important;border:1px solid #ccd9e7!important}
+</style>
+
 </head><body>
-<header><div class="brand"><img class="brand-logo" src="logo-bud-wel.png" alt="Logo BUD-WEL"><div class="brand-copy"><h1>BUD-WEL · Wyceny</h1><small>Prosty kosztorys robocizny</small></div></div><div class="header-version" aria-label="Wersja aplikacji">Wersja <strong>1.07</strong></div></header>
+<header><div class="brand"><img class="brand-logo" src="logo-bud-wel.png" alt="Logo BUD-WEL"><div class="brand-copy"><h1>BUD-WEL · Wyceny</h1><small>Prosty kosztorys robocizny</small></div></div><div class="header-version" aria-label="Wersja aplikacji">Wersja <strong>1.11</strong></div></header>
 <div class="wrap"><nav class="app-nav no-print" aria-label="Nawigacja">
 <button type="button" class="nav-btn active" id="tabQuote">Wycena</button>
 <button type="button" class="nav-btn" id="tabCosts">Koszty</button>
@@ -1281,7 +1388,7 @@ $('importFile').onchange=async e=>{
  finally{e.target.value='';}
 };
 
- // --- Synchronizacja BUD-WEL 1.07: niezmienne kopie JSON bez nadpisywania wspólnego pliku ---
+ // --- Synchronizacja BUD-WEL 1.09: niezmienne kopie JSON bez nadpisywania wspólnego pliku ---
  const GH_OWNER='budwel-coder', GH_REPO='bud-wel-wycena-', GH_BRANCH='budwel-data';
  const GH_FILE='data/budwel-backup.json';
  const GH_API='https://api.github.com';
@@ -1326,7 +1433,7 @@ $('importFile').onchange=async e=>{
    storage.budwel_fixed_costs=JSON.stringify(fixedCosts);
    storage.budwel_appointments=JSON.stringify(appointments);
    storage.budwel_current=JSON.stringify(getState());
-   return {format:'BUDWEL-PLAIN-BACKUP-1',app:'BUD-WEL',version:'1.07',updatedAt:new Date().toISOString(),storage};
+   return {format:'BUDWEL-PLAIN-BACKUP-1',app:'BUD-WEL',version:'1.09',updatedAt:new Date().toISOString(),storage};
  }
  async function ghFingerprintStorage(storage){
    const stable=JSON.stringify(Object.keys(storage||{}).sort().reduce((o,k)=>(o[k]=storage[k],o),{}));
@@ -1402,7 +1509,7 @@ $('importFile').onchange=async e=>{
      const unique= Math.random().toString(36).slice(2,8);
      const archivePath='data/backups/'+stamp+'-'+safeName+'-'+unique+'.json';
      const serialized=JSON.stringify(backup);
-     await ghPutFile(archivePath,token,serialized,'BUD-WEL 1.07: nowa kopia '+backupName);
+     await ghPutFile(archivePath,token,serialized,'BUD-WEL 1.09: nowa kopia '+backupName);
      localStorage.setItem(GH_REMOTE_VERSION_KEY,backup.updatedAt);
      await ghSetBaseline();
      ghStatus('Zapisano nową kopię „'+backupName+'”. Nie nadpisano żadnej wcześniejszej kopii. Pozostałe urządzenia pobiorą najnowszą kopię automatycznie.');
