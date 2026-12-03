@@ -684,7 +684,7 @@ header{position:relative}
 </style>
 
 </head><body>
-<header><div class="brand"><img class="brand-logo" src="logo-bud-wel.png" alt="Logo BUD-WEL"><div class="brand-copy"><h1>BUD-WEL · Wyceny</h1><small>Prosty kosztorys robocizny</small></div></div><div class="header-version" aria-label="Wersja aplikacji">Wersja <strong>1.05</strong></div></header>
+<header><div class="brand"><img class="brand-logo" src="logo-bud-wel.png" alt="Logo BUD-WEL"><div class="brand-copy"><h1>BUD-WEL · Wyceny</h1><small>Prosty kosztorys robocizny</small></div></div><div class="header-version" aria-label="Wersja aplikacji">Wersja <strong>1.07</strong></div></header>
 <div class="wrap"><nav class="app-nav no-print" aria-label="Nawigacja">
 <button type="button" class="nav-btn active" id="tabQuote">Wycena</button>
 <button type="button" class="nav-btn" id="tabCosts">Koszty</button>
@@ -1281,7 +1281,7 @@ $('importFile').onchange=async e=>{
  finally{e.target.value='';}
 };
 
- // --- Synchronizacja BUD-WEL 1.04: publiczna baza JSON bez szyfrowania ---
+ // --- Synchronizacja BUD-WEL 1.07: niezmienne kopie JSON bez nadpisywania wspólnego pliku ---
  const GH_OWNER='budwel-coder', GH_REPO='bud-wel-wycena-', GH_BRANCH='budwel-data';
  const GH_FILE='data/budwel-backup.json';
  const GH_API='https://api.github.com';
@@ -1326,7 +1326,7 @@ $('importFile').onchange=async e=>{
    storage.budwel_fixed_costs=JSON.stringify(fixedCosts);
    storage.budwel_appointments=JSON.stringify(appointments);
    storage.budwel_current=JSON.stringify(getState());
-   return {format:'BUDWEL-PLAIN-BACKUP-1',app:'BUD-WEL',version:'1.06',updatedAt:new Date().toISOString(),storage};
+   return {format:'BUDWEL-PLAIN-BACKUP-1',app:'BUD-WEL',version:'1.07',updatedAt:new Date().toISOString(),storage};
  }
  async function ghFingerprintStorage(storage){
    const stable=JSON.stringify(Object.keys(storage||{}).sort().reduce((o,k)=>(o[k]=storage[k],o),{}));
@@ -1335,8 +1335,20 @@ $('importFile').onchange=async e=>{
  }
  async function ghFingerprint(){return ghFingerprintStorage(ghCollectBackup().storage);}
  async function ghReadRemote(){
-   const url=GH_RAW+'?cachebust='+Date.now();
-   const response=await fetch(url,{cache:'no-store'});
+   // Źródłem najnowszej bazy jest najnowszy niezmienny plik archiwum.
+   // Dzięki temu urządzenia nie nadpisują stale jednego pliku i nie ścierają się o jego SHA.
+   let files=[];
+   try{files=await ghListArchives();}catch(e){console.warn('Nie udało się odczytać archiwum, sprawdzam starszy plik synchronizacji:',e);}
+   if(files.length){
+     const file=files[0];
+     const url=file.download_url||('https://raw.githubusercontent.com/'+GH_OWNER+'/'+GH_REPO+'/'+GH_BRANCH+'/data/backups/'+file.name);
+     const response=await fetch(url+'?cachebust='+Date.now(),{cache:'no-store'});
+     if(!response.ok)throw new Error('Nie można pobrać najnowszej kopii (HTTP '+response.status+').');
+     const data=await response.json();
+     if(data.format!=='BUDWEL-PLAIN-BACKUP-1'||!data.storage||typeof data.storage!=='object')throw new Error('Najnowsza kopia ma nieprawidłowy format.');
+     return data;
+   }
+   const response=await fetch(GH_RAW+'?cachebust='+Date.now(),{cache:'no-store'});
    if(response.status===404)return null;
    if(!response.ok)throw new Error('Nie można pobrać publicznej bazy (HTTP '+response.status+').');
    const data=await response.json();
@@ -1378,7 +1390,7 @@ $('importFile').onchange=async e=>{
  }
  $('ghPush').onclick=async()=>{
    const token=ghTokenRequired();if(!token)return;
-   const button=$('ghPush');button.disabled=true;ghStatus('Przygotowuję kopię zapasową…');
+   const button=$('ghPush');button.disabled=true;ghStatus('Przygotowuję nową, osobną kopię…');
    try{
      await ghEnsureBranch(token);
      const backup=ghCollectBackup();
@@ -1386,30 +1398,33 @@ $('importFile').onchange=async e=>{
      backup.name=backupName;
      const stamp=new Date().toISOString().replace(/[:.]/g,'-');
      const safeName=backupName.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9_-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,45)||'kopia';
-     const archivePath='data/backups/'+stamp+'-'+safeName+'.json';
+     // Każdy zapis trafia do nowego pliku. Nie nadpisujemy wspólnego budwel-backup.json.
+     const unique= Math.random().toString(36).slice(2,8);
+     const archivePath='data/backups/'+stamp+'-'+safeName+'-'+unique+'.json';
      const serialized=JSON.stringify(backup);
-     await ghPutFile(archivePath,token,serialized,'BUD-WEL 1.06: archiwum '+backupName);
-     ghStatus('Archiwum zapisane. Aktualizuję bieżącą bazę synchronizacji…');
-     await ghPutFile(GH_FILE,token,serialized,'BUD-WEL 1.06: aktualizacja bieżącej bazy');
+     await ghPutFile(archivePath,token,serialized,'BUD-WEL 1.07: nowa kopia '+backupName);
      localStorage.setItem(GH_REMOTE_VERSION_KEY,backup.updatedAt);
      await ghSetBaseline();
-     ghStatus('Zapisano kopię „'+backupName+'” oraz zaktualizowano bieżącą bazę. Pozostałe urządzenia pobiorą zmiany automatycznie.');
+     ghStatus('Zapisano nową kopię „'+backupName+'”. Nie nadpisano żadnej wcześniejszej kopii. Pozostałe urządzenia pobiorą najnowszą kopię automatycznie.');
      $('ghBackupName').value='';
-     ghLoadArchives();
+     await ghLoadArchives();
    }catch(e){ghStatus('Nie udało się zapisać kopii: '+e.message,true);}
    finally{button.disabled=false;}
  };
+ async function ghListArchives(){
+   const path='/repos/'+GH_OWNER+'/'+GH_REPO+'/contents/data/backups?ref='+encodeURIComponent(GH_BRANCH);
+   const files=await ghRequest(path,'');
+   return Array.isArray(files)?files.filter(f=>f.type==='file'&&f.name.endsWith('.json')).sort((a,b)=>b.name.localeCompare(a.name)):[];
+ }
  async function ghLoadArchives(){
    const select=$('ghArchiveSelect');if(!select)return;
    select.innerHTML='<option value="">Pobieram listę kopii…</option>';
    try{
-     const path='/repos/'+GH_OWNER+'/'+GH_REPO+'/contents/data/backups?ref='+encodeURIComponent(GH_BRANCH);
-     const files=await ghRequest(path,'');
-     const jsonFiles=Array.isArray(files)?files.filter(f=>f.type==='file'&&f.name.endsWith('.json')).sort((a,b)=>b.name.localeCompare(a.name)):[];
+     const jsonFiles=await ghListArchives();
      select.innerHTML='';
-     if(!jsonFiles.length){select.innerHTML='<option value="">Brak zapisanych kopii</option>';return;}
+     if(!jsonFiles.length){select.innerHTML='<option value="">Brak zapisanych kopii</option>';ghStatus('Nie znaleziono jeszcze kopii w archiwum.');return;}
      jsonFiles.forEach(f=>{const o=document.createElement('option');o.value=f.download_url||('https://raw.githubusercontent.com/'+GH_OWNER+'/'+GH_REPO+'/'+GH_BRANCH+'/data/backups/'+f.name);o.textContent=f.name.replace(/\.json$/,'');select.appendChild(o);});
-     ghStatus('Znaleziono '+jsonFiles.length+' kopii zapasowych.');
+     ghStatus('Znaleziono '+jsonFiles.length+' kopii na GitHubie. Najnowsza jest na górze listy.');
    }catch(e){select.innerHTML='<option value="">Nie udało się pobrać listy kopii</option>';ghStatus('Nie udało się pobrać listy kopii: '+e.message,true);}
  }
  $('ghArchiveRefresh').onclick=ghLoadArchives;
