@@ -850,6 +850,10 @@ select option{background:#1c221c;color:#f5f2ea}
           <input id="ghPassphrase" type="password" autocomplete="new-password" placeholder="Użyj długiego, unikalnego hasła (min. 12 znaków)">
         </div>
       </div>
+      <label style="display:flex;align-items:flex-start;gap:9px;margin:12px 0;line-height:1.4">
+        <input id="ghRemember" type="checkbox" style="width:auto;margin-top:3px">
+        <span><b>Zapamiętaj token i hasło na tym urządzeniu</b><br><span class="muted">Po zaznaczeniu nie trzeba ich wpisywać przy każdym uruchomieniu. Ustawienie dotyczy tylko tej przeglądarki i tego urządzenia.</span></span>
+      </label>
       <div class="muted" style="margin:8px 0">
         Repozytorium: <b>budwel-coder/bud-wel-wycena-</b>. Dane będą zapisywane w osobnej gałęzi <b>budwel-data</b>, aby nie uruchamiać publikacji strony z gałęzią główną. Zawartość kopii jest szyfrowana w przeglądarce przed wysłaniem.
       </div>
@@ -859,7 +863,7 @@ select option{background:#1c221c;color:#f5f2ea}
         <button type="button" class="secondary" id="ghPull">Pobierz dane z GitHub</button>
       </div>
       <div class="status" id="ghStatus" role="status" aria-live="polite"></div>
-      <p class="muted" style="font-size:12px;margin-top:8px">Token jest używany tylko w bieżącej sesji i nie trafia do kopii. Hasło szyfruje dane — zapamiętaj je, ponieważ bez niego nie będzie można odczytać kopii na innym urządzeniu.</p>
+      <p class="muted" style="font-size:12px;margin-top:8px">Token i hasło są zapamiętywane wyłącznie po zaznaczeniu odpowiedniej opcji. Są przechowywane lokalnie w tej przeglądarce, poza kopią synchronizowaną. Nie zaznaczaj tej opcji na urządzeniu współdzielonym. Hasło musi być takie samo na wszystkich urządzeniach.</p>
     </div>
   </details>
 
@@ -1253,6 +1257,26 @@ $('importFile').onchange=async e=>{
  const GH_FILE='data/budwel-backup.enc.json';
  const GH_API='https://api.github.com';
  const ghStatus=(message,isError=false)=>{const el=$('ghStatus');if(el){el.textContent=message;el.style.color=isError?'#b42318':'inherit';}};
+ const GH_CREDENTIALS_KEY='budwel_github_credentials_v1';
+ function ghRememberCredentials(){
+   const remember=$('ghRemember');
+   if(!remember)return;
+   if(remember.checked){
+     try{localStorage.setItem(GH_CREDENTIALS_KEY,JSON.stringify({token:$('ghToken').value.trim(),password:$('ghPassphrase').value}));}
+     catch(e){ghStatus('Nie udało się zapamiętać danych w tej przeglądarce.',true);}
+   }else{localStorage.removeItem(GH_CREDENTIALS_KEY);}
+ }
+ function ghLoadRememberedCredentials(){
+   try{const saved=JSON.parse(localStorage.getItem(GH_CREDENTIALS_KEY)||'null');
+     if(saved&&typeof saved.token==='string'&&typeof saved.password==='string'){
+       $('ghToken').value=saved.token;$('ghPassphrase').value=saved.password;$('ghRemember').checked=true;
+     }
+   }catch(e){localStorage.removeItem(GH_CREDENTIALS_KEY);}
+ }
+ ghLoadRememberedCredentials();
+ $('ghRemember').addEventListener('change',ghRememberCredentials);
+ $('ghToken').addEventListener('input',()=>{if($('ghRemember').checked)ghRememberCredentials();});
+ $('ghPassphrase').addEventListener('input',()=>{if($('ghRemember').checked)ghRememberCredentials();});
  const bytesToB64=bytes=>{let binary='';for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(binary);};
  const b64ToBytes=value=>Uint8Array.from(atob(value),c=>c.charCodeAt(0));
  const utf8ToB64=value=>bytesToB64(new TextEncoder().encode(value));
@@ -1305,6 +1329,7 @@ $('importFile').onchange=async e=>{
    return {format:'BUDWEL-BACKUP-2',app:'BUD-WEL',createdAt:new Date().toISOString(),storage,current:getState(),appointments};
  }
  function ghValidateCredentials(){
+   if($('ghRemember').checked)ghRememberCredentials();
    const token=$('ghToken').value.trim(),password=$('ghPassphrase').value;
    if(!token){ghStatus('Wklej token GitHub.',true);return null;}
    if(password.length<12){ghStatus('Hasło szyfrowania musi mieć co najmniej 12 znaków.',true);return null;}
@@ -1313,6 +1338,7 @@ $('importFile').onchange=async e=>{
  }
  $('ghTest').onclick=async()=>{
    const token=$('ghToken').value.trim();
+   if($('ghRemember').checked)ghRememberCredentials();
    if(!token){ghStatus('Wklej token GitHub.',true);return;}
    const button=$('ghTest');button.disabled=true;ghStatus('Sprawdzam token i dostęp do repozytorium…');
    try{
