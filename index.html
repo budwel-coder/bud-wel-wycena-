@@ -684,7 +684,7 @@ header{position:relative}
 </style>
 
 </head><body>
-<header><div class="brand"><img class="brand-logo" src="logo-bud-wel.png" alt="Logo BUD-WEL"><div class="brand-copy"><h1>BUD-WEL · Wyceny</h1><small>Prosty kosztorys robocizny</small></div></div><div class="header-version" aria-label="Wersja aplikacji">Wersja <strong>1.04</strong></div></header>
+<header><div class="brand"><img class="brand-logo" src="logo-bud-wel.png" alt="Logo BUD-WEL"><div class="brand-copy"><h1>BUD-WEL · Wyceny</h1><small>Prosty kosztorys robocizny</small></div></div><div class="header-version" aria-label="Wersja aplikacji">Wersja <strong>1.05</strong></div></header>
 <div class="wrap"><nav class="app-nav no-print" aria-label="Nawigacja">
 <button type="button" class="nav-btn active" id="tabQuote">Wycena</button>
 <button type="button" class="nav-btn" id="tabCosts">Koszty</button>
@@ -1302,14 +1302,14 @@ $('importFile').onchange=async e=>{
    storage.budwel_fixed_costs=JSON.stringify(fixedCosts);
    storage.budwel_appointments=JSON.stringify(appointments);
    storage.budwel_current=JSON.stringify(getState());
-   return {format:'BUDWEL-PLAIN-BACKUP-1',app:'BUD-WEL',version:'1.04',updatedAt:new Date().toISOString(),storage};
+   return {format:'BUDWEL-PLAIN-BACKUP-1',app:'BUD-WEL',version:'1.05',updatedAt:new Date().toISOString(),storage};
  }
- async function ghFingerprint(){
-   const storage=ghCollectBackup().storage;
-   const stable=JSON.stringify(Object.keys(storage).sort().reduce((o,k)=>(o[k]=storage[k],o),{}));
+ async function ghFingerprintStorage(storage){
+   const stable=JSON.stringify(Object.keys(storage||{}).sort().reduce((o,k)=>(o[k]=storage[k],o),{}));
    const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(stable));
    return Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,'0')).join('');
  }
+ async function ghFingerprint(){return ghFingerprintStorage(ghCollectBackup().storage);}
  async function ghReadRemote(){
    const url=GH_RAW+'?cachebust='+Date.now();
    const response=await fetch(url,{cache:'no-store'});
@@ -1356,7 +1356,7 @@ $('importFile').onchange=async e=>{
        let latest=null;
        try{latest=await ghRequest(apiPath+'?ref='+encodeURIComponent(GH_BRANCH),token);}
        catch(e){if(!String(e.message).includes('Not Found'))throw e;}
-       const body={message:'BUD-WEL 1.04: aktualizacja wspólnej bazy (bez szyfrowania)',content,branch:GH_BRANCH};
+       const body={message:'BUD-WEL 1.05: aktualizacja wspólnej bazy (bez szyfrowania)',content,branch:GH_BRANCH};
        if(latest&&latest.sha)body.sha=latest.sha;
        try{
          await ghRequest(apiPath,token,{method:'PUT',body:JSON.stringify(body)});
@@ -1383,18 +1383,25 @@ $('importFile').onchange=async e=>{
    try{
      const backup=await ghReadRemote();
      if(!backup){if(manual)ghStatus('Nie znaleziono jeszcze wspólnej bazy. Najpierw zapisz ją z Maca.');return false;}
+     const remoteFingerprint=await ghFingerprintStorage(backup.storage);
+     const localFingerprint=await ghFingerprint();
      const known=localStorage.getItem(GH_REMOTE_VERSION_KEY)||'';
-     if(backup.updatedAt===known){if(manual)ghStatus('To urządzenie ma już najnowszą bazę.');return false;}
+     if(remoteFingerprint===localFingerprint){
+       localStorage.setItem(GH_REMOTE_VERSION_KEY,backup.updatedAt||known);
+       await ghSetBaseline();
+       if(manual)ghStatus('Baza na tym urządzeniu jest zgodna z GitHub. Nie ma nowszych danych do pobrania.');
+       return false;
+     }
      if(manual){
-       if(!confirm('Pobrać wspólną bazę z '+new Date(backup.updatedAt).toLocaleString('pl-PL')+'? Lokalne dane BUD-WEL na tym urządzeniu zostaną zastąpione.')){ghStatus('Pobieranie anulowane.');return false;}
+       if(!confirm('Na GitHubie znajduje się inna wersja bazy ('+new Date(backup.updatedAt).toLocaleString('pl-PL')+'). Pobrać ją i zastąpić lokalne dane BUD-WEL na tym urządzeniu?')){ghStatus('Pobieranie anulowane. Lokalne dane pozostały bez zmian.');return false;}
      }else{
        const baseline=localStorage.getItem(GH_BASELINE_KEY);
        if(!baseline){ghStatus('Wspólna baza jest dostępna. To pierwsze pobranie na tym urządzeniu – kliknij „Pobierz dane z GitHub”, aby zatwierdzić.');return false;}
-       const current=await ghFingerprint();
-       if(current!==baseline){ghStatus('Na tym urządzeniu są lokalne zmiany. Nie pobieram automatycznie, aby ich nie nadpisać. Najpierw zapisz je lub ręcznie rozwiąż konflikt.',true);return false;}
+       if(localFingerprint!==baseline){ghStatus('Na tym urządzeniu są lokalne zmiany. Nie pobieram automatycznie, aby ich nie nadpisać. Użyj ręcznego pobrania po sprawdzeniu danych.',true);return false;}
+       if(remoteFingerprint===baseline)return false;
      }
      ghApplyBackup(backup);await ghSetBaseline();
-     ghStatus('Pobrano nową bazę ('+new Date(backup.updatedAt).toLocaleTimeString('pl-PL')+'). Odświeżam aplikację…');
+     ghStatus('Pobrano bazę z GitHub ('+new Date(backup.updatedAt).toLocaleTimeString('pl-PL')+'). Odświeżam aplikację…');
      location.reload();return true;
    }catch(e){if(manual)ghStatus('Nie udało się pobrać bazy: '+e.message,true);else console.warn('Automatyczna synchronizacja:',e);return false;}
    finally{if(manual)button.disabled=false;}
