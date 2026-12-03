@@ -684,7 +684,7 @@ header{position:relative}
 </style>
 
 </head><body>
-<header><div class="brand"><img class="brand-logo" src="logo-bud-wel.png" alt="Logo BUD-WEL"><div class="brand-copy"><h1>BUD-WEL · Wyceny</h1><small>Prosty kosztorys robocizny</small></div></div><div class="header-version" aria-label="Wersja aplikacji">Wersja <strong>1.01</strong></div></header>
+<header><div class="brand"><img class="brand-logo" src="logo-bud-wel.png" alt="Logo BUD-WEL"><div class="brand-copy"><h1>BUD-WEL · Wyceny</h1><small>Prosty kosztorys robocizny</small></div></div><div class="header-version" aria-label="Wersja aplikacji">Wersja <strong>1.02</strong></div></header>
 <div class="wrap"><nav class="app-nav no-print" aria-label="Nawigacja">
 <button type="button" class="nav-btn active" id="tabQuote">Wycena</button>
 <button type="button" class="nav-btn" id="tabCosts">Koszty</button>
@@ -843,7 +843,7 @@ header{position:relative}
 <section id="settingsView" class="card settings-view" hidden>
   <h2>Ustawienia i baza danych</h2>
   <details class="settings-section" open>
-    <summary><span class="section-title">Synchronizacja z GitHub</span><span class="section-hint">Kopia całej bazy na innych urządzeniach</span></summary>
+    <summary><span class="section-title">Synchronizacja z GitHub</span><span class="section-hint">Wysyłanie zmian i automatyczny odbiór na innych urządzeniach</span></summary>
     <div class="contractor-manager" style="margin-top:12px">
       <p class="muted">Synchronizacja obejmuje cennik, kategorie, podkategorie, usługi, zapisane wyceny, klientów i kontrahentów, koszty, ustawienia oraz terminarz.</p>
       <div class="fields">
@@ -1377,6 +1377,8 @@ $('importFile').onchange=async e=>{
      const body={message:'BUD-WEL: zaszyfrowana synchronizacja danych',content:utf8ToB64(JSON.stringify(encrypted)),branch:GH_BRANCH};
      if(existing&&existing.sha)body.sha=existing.sha;
      await ghRequest(apiPath,credentials.token,{method:'PUT',body:JSON.stringify(body)});
+     localStorage.setItem('budwel_last_remote_created_at_v1',backup.createdAt);
+     if(typeof ghAutoBaseline!=='undefined')ghAutoBaseline=ghLocalFingerprint();
      ghStatus('Gotowe. Cała baza została zaszyfrowana i zapisana w GitHub (gałąź '+GH_BRANCH+').');
    }catch(error){ghStatus('Nie udało się zapisać: '+error.message,true);}
    finally{button.disabled=false;}
@@ -1396,6 +1398,7 @@ $('importFile').onchange=async e=>{
      Object.entries(backup.storage).forEach(([key,value])=>{if(key.startsWith('budwel_')&&typeof value==='string')localStorage.setItem(key,value);});
      if(backup.current)localStorage.setItem('budwel_current',JSON.stringify(backup.current));
      if(Array.isArray(backup.appointments))localStorage.setItem('budwel_appointments',JSON.stringify(backup.appointments));
+     localStorage.setItem('budwel_last_remote_created_at_v1',backup.createdAt||new Date().toISOString());
      ghStatus('Dane pobrane. Odświeżam aplikację…');
      location.reload();
    }catch(error){
@@ -1403,6 +1406,66 @@ $('importFile').onchange=async e=>{
      ghStatus('Nie udało się pobrać danych: '+message,true);
    }finally{button.disabled=false;}
  };
+
+
+// Automatyczny odbiór najnowszej kopii z publicznej gałęzi danych.
+// Token nie jest potrzebny do pobierania; potrzebne jest zapamiętane/wpisane hasło.
+const GH_RAW_URL='https://raw.githubusercontent.com/'+GH_OWNER+'/'+GH_REPO+'/'+GH_BRANCH+'/'+GH_FILE;
+const GH_LAST_REMOTE_KEY='budwel_last_remote_created_at_v1';
+let ghAutoBusy=false;
+function ghLocalFingerprint(){
+ const rows=[];
+ for(let i=0;i<localStorage.length;i++){
+   const k=localStorage.key(i);
+   if(k&&k.startsWith('budwel_')&&k!==GH_CREDENTIALS_KEY&&k!==GH_LAST_REMOTE_KEY)rows.push([k,localStorage.getItem(k)]);
+ }
+ rows.sort((a,b)=>a[0].localeCompare(b[0]));
+ return JSON.stringify(rows);
+}
+let ghAutoBaseline=ghLocalFingerprint();
+function ghApplyBackup(backup){
+ if(backup.format!=='BUDWEL-BACKUP-2'||!backup.storage||typeof backup.storage!=='object')throw new Error('Dane z GitHub nie są prawidłową kopią BUD-WEL.');
+ Object.keys(localStorage).filter(k=>k.startsWith('budwel_')&&k!==GH_CREDENTIALS_KEY).forEach(k=>localStorage.removeItem(k));
+ Object.entries(backup.storage).forEach(([key,value])=>{if(key.startsWith('budwel_')&&key!==GH_CREDENTIALS_KEY&&typeof value==='string')localStorage.setItem(key,value);});
+ if(backup.current)localStorage.setItem('budwel_current',JSON.stringify(backup.current));
+ if(Array.isArray(backup.appointments))localStorage.setItem('budwel_appointments',JSON.stringify(backup.appointments));
+ localStorage.setItem(GH_LAST_REMOTE_KEY,backup.createdAt||new Date().toISOString());
+}
+async function ghAutoReceive(){
+ if(ghAutoBusy)return;
+ const password=$('ghPassphrase')?.value||'';
+ if(password.length<12)return; // hasło trzeba skonfigurować raz na tym urządzeniu
+ ghAutoBusy=true;
+ try{
+   const response=await fetch(GH_RAW_URL+'?v='+Date.now(),{cache:'no-store'});
+   if(!response.ok)throw new Error('Nie można pobrać wspólnej kopii ('+response.status+').');
+   const envelope=await response.json();
+   const backup=await ghDecryptBackup(envelope,password);
+   if(backup.format!=='BUDWEL-BACKUP-2'||!backup.storage)throw new Error('Nieprawidłowy format wspólnej bazy.');
+   const remoteTime=backup.createdAt||'';
+   const lastTime=localStorage.getItem(GH_LAST_REMOTE_KEY)||'';
+   if(lastTime&&remoteTime&&remoteTime<=lastTime)return;
+   const hasLocalChanges=ghLocalFingerprint()!==ghAutoBaseline;
+   if(hasLocalChanges){
+     ghStatus('Na GitHubie są nowe dane, ale na tym urządzeniu masz niezapisane zmiany. Zapisz je lub użyj ręcznego pobierania.',true);
+     return;
+   }
+   if(!lastTime&&!confirm('Znaleziono wspólną bazę BUD-WEL z '+(remoteTime||'nieznanej daty')+'. Czy pobrać ją na to urządzenie? Lokalne dane BUD-WEL zostaną zastąpione.')){
+     localStorage.setItem(GH_LAST_REMOTE_KEY,remoteTime||new Date().toISOString());
+     return;
+   }
+   ghApplyBackup(backup);
+   ghAutoBaseline=ghLocalFingerprint();
+   ghStatus('Automatycznie pobrano aktualną bazę BUD-WEL. Odświeżam aplikację…');
+   location.reload();
+ }catch(error){
+   if(error.name==='OperationError')ghStatus('Nie można odszyfrować wspólnej bazy. Sprawdź hasło szyfrowania.',true);
+   else ghStatus('Automatyczny odbiór: '+error.message,true);
+ }finally{ghAutoBusy=false;}
+}
+// Start po załadowaniu aplikacji, a następnie sprawdzanie co 30 sekund.
+setTimeout(ghAutoReceive,2500);
+setInterval(ghAutoReceive,30000);
 
 $('previewQuote').onclick=()=>{totals();switchTab('preview');};$('backToQuote').onclick=()=>switchTab('quote');init();renderFixedCosts();calcCosts();
  try{const savedCurrent=localStorage.getItem('budwel_current');if(savedCurrent){const parsed=JSON.parse(savedCurrent);if(parsed&&Array.isArray(parsed.lines))setState(parsed);}}catch(e){console.warn('Nie udało się odtworzyć bieżącej wyceny',e);}
