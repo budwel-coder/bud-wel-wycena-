@@ -867,6 +867,16 @@ header{position:relative}
         <button type="button" id="ghPush">Zapisz wszystko w GitHub</button>
         <button type="button" class="secondary" id="ghPull">Pobierz dane z GitHub</button>
       </div>
+      <div class="fields" style="margin-top:14px">
+        <div class="wide"><label for="ghBackupName">Nazwa kopii zapasowej</label><input id="ghBackupName" maxlength="60" placeholder="np. Cennik po aktualizacji"></div>
+      </div>
+      <div class="fields">
+        <div class="wide"><label for="ghArchiveSelect">Kopie zapisane na GitHub</label><select id="ghArchiveSelect"><option value="">Kliknij „Odśwież listę kopii”</option></select></div>
+      </div>
+      <div class="actions">
+        <button type="button" class="secondary" id="ghArchiveRefresh">Odśwież listę kopii</button>
+        <button type="button" class="secondary" id="ghArchiveRestore">Przywróć wybraną kopię</button>
+      </div>
       <div class="status" id="ghStatus" role="status" aria-live="polite"></div>
       <p class="muted" style="font-size:12px;margin-top:8px">Token jest wymagany tylko do zapisu. Na nowym urządzeniu pierwsze pobranie może wymagać potwierdzenia. Po pierwszej synchronizacji nowe wersje będą pobierane automatycznie, jeśli na urządzeniu nie ma lokalnych, niezapisanych zmian.</p>
     </div>
@@ -893,6 +903,7 @@ header{position:relative}
       <details class="settings-section"><summary><span class="section-title">Cennik usług</span><span class="section-hint">Dodawanie kategorii, podkategorii i usług</span></summary>
       <details class="catalog-tools"><summary>+ Dodaj kategorię lub nową usługę do cennika</summary>
 <div class="fields"><div><label>Wybierz istniejącą kategorię</label><select id="settingsCategorySelect"></select></div><div><label>Wybierz podkategorię</label><select id="settingsSubcategorySelect"></select></div></div>
+<div class="actions" style="margin-top:8px"><button type="button" class="danger" id="deleteCategory">Usuń wybraną kategorię wraz z podkategoriami i usługami</button></div>
 <div class="fields"><div><label>Lub utwórz nową kategorię</label><input id="newCategory" placeholder="np. Remonty łazienek"></div><div style="display:flex;align-items:end"><button id="createCategory" type="button" style="width:100%">+ Utwórz kategorię</button></div></div>
 <div class="fields"><div><label>Nowa podkategoria w wybranej kategorii</label><input id="newSubcategory" placeholder="np. Gruntowanie przed malowaniem"></div><div style="display:flex;align-items:end"><button id="createSubcategory" type="button" style="width:100%">+ Dodaj podkategorię</button></div></div>
 <div class="muted" style="margin:10px 0">Dodaj usługę do wybranej podkategorii:</div>
@@ -968,6 +979,19 @@ $('createCategory').onclick=()=>{
  if(Object.keys(CATALOG).some(x=>x.toLowerCase()===name.toLowerCase())){alert('Taka kategoria już istnieje — wybierz ją z listy.');return;}
  CATALOG[name]=[];SUBCATS[name]=[];saveCustomCatalog();refreshCategories(name);$('newCategory').value='';renderResults();renderCatalogTree();refreshSettingsCatalogSelectors();$('settingsCategorySelect').value=name;refreshSettingsCatalogSelectors();$('status').textContent='Dodano kategorię: '+name;
 };
+$('deleteCategory').onclick=()=>{
+ const cat=$('settingsCategorySelect').value;
+ if(!cat||!Object.prototype.hasOwnProperty.call(CATALOG,cat)){alert('Wybierz kategorię do usunięcia.');return;}
+ const services=(CATALOG[cat]||[]).length, subs=(SUBCATS[cat]||[]).length;
+ const relatedQuotes=Array.isArray(lines)?lines.filter(x=>x.category===cat).length:0;
+ const message='Czy na pewno usunąć kategorię „'+cat+'”?\n\nZostanie usuniętych: '+subs+' podkategorii i '+services+' usług z cennika.\nPozycje już dodane do bieżącej wyceny pozostaną w tej wycenie.';
+ if(!confirm(message))return;
+ delete CATALOG[cat];delete SUBCATS[cat];saveCustomCatalog();
+ const remaining=Object.keys(CATALOG);
+ refreshCategories(remaining[0]||'');renderResults();renderCatalogTree();refreshSettingsCatalogSelectors();
+ $('status').textContent='Usunięto kategorię „'+cat+'” wraz ze wszystkimi podkategoriami i usługami.';
+};
+
 $('createSubcategory').onclick=()=>{
  const cat=$('settingsCategorySelect')?.value||$('category').value,name=$('newSubcategory').value.trim();
  if(!cat){alert('Najpierw wybierz kategorię.');return;}
@@ -1302,7 +1326,7 @@ $('importFile').onchange=async e=>{
    storage.budwel_fixed_costs=JSON.stringify(fixedCosts);
    storage.budwel_appointments=JSON.stringify(appointments);
    storage.budwel_current=JSON.stringify(getState());
-   return {format:'BUDWEL-PLAIN-BACKUP-1',app:'BUD-WEL',version:'1.05',updatedAt:new Date().toISOString(),storage};
+   return {format:'BUDWEL-PLAIN-BACKUP-1',app:'BUD-WEL',version:'1.06',updatedAt:new Date().toISOString(),storage};
  }
  async function ghFingerprintStorage(storage){
    const stable=JSON.stringify(Object.keys(storage||{}).sort().reduce((o,k)=>(o[k]=storage[k],o),{}));
@@ -1339,43 +1363,65 @@ $('importFile').onchange=async e=>{
    catch(e){ghStatus('Test połączenia nie powiódł się: '+e.message,true);}
    finally{button.disabled=false;}
  };
+ async function ghPutFile(path,token,content,message){
+   const apiPath='/repos/'+GH_OWNER+'/'+GH_REPO+'/contents/'+path;
+   for(let attempt=1;attempt<=5;attempt++){
+     let latest=null;
+     try{latest=await ghRequest(apiPath+'?ref='+encodeURIComponent(GH_BRANCH),token);}
+     catch(e){if(!String(e.message).includes('Not Found'))throw e;}
+     const body={message,content:utf8ToB64(content),branch:GH_BRANCH};
+     if(latest&&latest.sha)body.sha=latest.sha;
+     try{return await ghRequest(apiPath,token,{method:'PUT',body:JSON.stringify(body)});}
+     catch(e){if((e.status===409||e.status===422)&&attempt<5){ghStatus('Konflikt zapisu. Pobieram aktualny stan i ponawiam ('+attempt+'/5)…');await new Promise(r=>setTimeout(r,500*attempt));continue;}throw e;}
+   }
+   throw new Error('Nie udało się zapisać pliku po 5 próbach.');
+ }
  $('ghPush').onclick=async()=>{
    const token=ghTokenRequired();if(!token)return;
-   const button=$('ghPush');button.disabled=true;ghStatus('Przygotowuję nieszyfrowaną bazę danych…');
+   const button=$('ghPush');button.disabled=true;ghStatus('Przygotowuję kopię zapasową…');
    try{
      await ghEnsureBranch(token);
-     const apiPath='/repos/'+GH_OWNER+'/'+GH_REPO+'/contents/'+GH_FILE;
-     let existing=null;
-     try{existing=await ghRequest(apiPath+'?ref='+encodeURIComponent(GH_BRANCH),token);}catch(e){if(!String(e.message).includes('Not Found'))throw e;}
-     if(existing&&!confirm('W GitHub istnieje już wspólna baza. Zastąpić ją aktualnymi danymi z tego urządzenia?')){ghStatus('Zapis anulowany.');return;}
      const backup=ghCollectBackup();
-     const content=utf8ToB64(JSON.stringify(backup));
-     let saved=false, lastError=null;
-     // GitHub wymaga aktualnego SHA. Przy konflikcie pobieramy go ponownie i ponawiamy zapis.
-     for(let attempt=1;attempt<=3&&!saved;attempt++){
-       let latest=null;
-       try{latest=await ghRequest(apiPath+'?ref='+encodeURIComponent(GH_BRANCH),token);}
-       catch(e){if(!String(e.message).includes('Not Found'))throw e;}
-       const body={message:'BUD-WEL 1.05: aktualizacja wspólnej bazy (bez szyfrowania)',content,branch:GH_BRANCH};
-       if(latest&&latest.sha)body.sha=latest.sha;
-       try{
-         await ghRequest(apiPath,token,{method:'PUT',body:JSON.stringify(body)});
-         saved=true;
-       }catch(e){
-         lastError=e;
-         if((e.status===409||e.status===422)&&attempt<3){
-           ghStatus('GitHub zgłosił konflikt wersji. Pobieram aktualny plik i ponawiam zapis ('+attempt+'/3)…');
-           await new Promise(resolve=>setTimeout(resolve,700*attempt));
-           continue;
-         }
-         throw e;
-       }
-     }
-     if(!saved)throw lastError||new Error('Nie udało się zapisać bazy po 3 próbach.');
+     const backupName=($('ghBackupName').value||'Kopia BUD-WEL').trim().slice(0,60)||'Kopia BUD-WEL';
+     backup.name=backupName;
+     const stamp=new Date().toISOString().replace(/[:.]/g,'-');
+     const safeName=backupName.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9_-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,45)||'kopia';
+     const archivePath='data/backups/'+stamp+'-'+safeName+'.json';
+     const serialized=JSON.stringify(backup);
+     await ghPutFile(archivePath,token,serialized,'BUD-WEL 1.06: archiwum '+backupName);
+     ghStatus('Archiwum zapisane. Aktualizuję bieżącą bazę synchronizacji…');
+     await ghPutFile(GH_FILE,token,serialized,'BUD-WEL 1.06: aktualizacja bieżącej bazy');
      localStorage.setItem(GH_REMOTE_VERSION_KEY,backup.updatedAt);
      await ghSetBaseline();
-     ghStatus('Zapisano bazę w GitHub. Pozostałe urządzenia sprawdzą aktualizację automatycznie w ciągu 30 sekund.');
-   }catch(e){ghStatus('Nie udało się zapisać bazy: '+e.message,true);}
+     ghStatus('Zapisano kopię „'+backupName+'” oraz zaktualizowano bieżącą bazę. Pozostałe urządzenia pobiorą zmiany automatycznie.');
+     $('ghBackupName').value='';
+     ghLoadArchives();
+   }catch(e){ghStatus('Nie udało się zapisać kopii: '+e.message,true);}
+   finally{button.disabled=false;}
+ };
+ async function ghLoadArchives(){
+   const select=$('ghArchiveSelect');if(!select)return;
+   select.innerHTML='<option value="">Pobieram listę kopii…</option>';
+   try{
+     const path='/repos/'+GH_OWNER+'/'+GH_REPO+'/contents/data/backups?ref='+encodeURIComponent(GH_BRANCH);
+     const files=await ghRequest(path,'');
+     const jsonFiles=Array.isArray(files)?files.filter(f=>f.type==='file'&&f.name.endsWith('.json')).sort((a,b)=>b.name.localeCompare(a.name)):[];
+     select.innerHTML='';
+     if(!jsonFiles.length){select.innerHTML='<option value="">Brak zapisanych kopii</option>';return;}
+     jsonFiles.forEach(f=>{const o=document.createElement('option');o.value=f.download_url||('https://raw.githubusercontent.com/'+GH_OWNER+'/'+GH_REPO+'/'+GH_BRANCH+'/data/backups/'+f.name);o.textContent=f.name.replace(/\.json$/,'');select.appendChild(o);});
+     ghStatus('Znaleziono '+jsonFiles.length+' kopii zapasowych.');
+   }catch(e){select.innerHTML='<option value="">Nie udało się pobrać listy kopii</option>';ghStatus('Nie udało się pobrać listy kopii: '+e.message,true);}
+ }
+ $('ghArchiveRefresh').onclick=ghLoadArchives;
+ $('ghArchiveRestore').onclick=async()=>{
+   const url=$('ghArchiveSelect').value;if(!url){ghStatus('Najpierw wybierz kopię z listy.',true);return;}
+   if(!confirm('Przywrócić wybraną kopię? Bieżące dane BUD-WEL na tym urządzeniu zostaną zastąpione. Przed przywróceniem zalecamy wysłać aktualną bazę jako osobną kopię.'))return;
+   const button=$('ghArchiveRestore');button.disabled=true;ghStatus('Pobieram wybraną kopię…');
+   try{
+     const response=await fetch(url+'?cachebust='+Date.now(),{cache:'no-store'});if(!response.ok)throw new Error('Nie można pobrać kopii (HTTP '+response.status+').');
+     const backup=await response.json();if(backup.format!=='BUDWEL-PLAIN-BACKUP-1'||!backup.storage)throw new Error('Wybrany plik nie jest kopią BUD-WEL.');
+     ghApplyBackup(backup);await ghSetBaseline();ghStatus('Przywrócono kopię „'+(backup.name||'bez nazwy')+'”. Odświeżam aplikację…');location.reload();
+   }catch(e){ghStatus('Nie udało się przywrócić kopii: '+e.message,true);}
    finally{button.disabled=false;}
  };
  async function ghPull(manual=false){
@@ -1414,6 +1460,7 @@ $('importFile').onchange=async e=>{
    try{await ghPull(false);}finally{ghPolling=false;}
  }
  // Na nowym urządzeniu odbiór jest publiczny; pierwsze pobranie zatwierdza użytkownik.
+ setTimeout(ghLoadArchives,2500);
  setTimeout(ghPoll,5000);
  setInterval(ghPoll,30000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)ghPoll();});
