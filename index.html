@@ -532,6 +532,12 @@ select option{background:#1c221c;color:#f5f2ea}
   #printDocument .print-summary { width:65% !important; margin:4mm 0 0 auto !important; }
 }
 
+
+/* Numer wersji aplikacji – widoczny na każdym urządzeniu */
+header{position:relative}
+.header-version{flex:0 0 auto;align-self:flex-start;margin-left:auto;padding:7px 11px;border:1px solid rgba(201,168,106,.55);border-radius:999px;background:rgba(201,168,106,.12);color:#e7d5ad;font-size:12px;white-space:nowrap;letter-spacing:.03em}
+.header-version strong{font-variant-numeric:tabular-nums;color:#f2d69b;margin-left:4px}
+@media(max-width:420px){.header-version{font-size:10px;padding:5px 8px}.brand-logo{width:48px;height:48px}header h1{font-size:16px}}
 </style><style>
 #previewView[hidden]{display:none!important}
 #previewView{display:block;grid-column:1/-1}
@@ -678,7 +684,7 @@ select option{background:#1c221c;color:#f5f2ea}
 </style>
 
 </head><body>
-<header><div class="brand"><img class="brand-logo" src="logo-bud-wel.png" alt="Logo BUD-WEL"><div class="brand-copy"><h1>BUD-WEL · Wyceny</h1><small>Prosty kosztorys robocizny</small></div></div></header>
+<header><div class="brand"><img class="brand-logo" src="logo-bud-wel.png" alt="Logo BUD-WEL"><div class="brand-copy"><h1>BUD-WEL · Wyceny</h1><small>Prosty kosztorys robocizny</small></div></div><div class="header-version" aria-label="Wersja aplikacji">Wersja <strong>1.01</strong></div></header>
 <div class="wrap"><nav class="app-nav no-print" aria-label="Nawigacja">
 <button type="button" class="nav-btn active" id="tabQuote">Wycena</button>
 <button type="button" class="nav-btn" id="tabCosts">Koszty</button>
