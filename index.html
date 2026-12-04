@@ -788,6 +788,13 @@ table{border-collapse:separate!important;border-spacing:0!important}th{backgroun
 #settingsView .catalog-price-row small{color:#66788d!important}
 #settingsView .price-edit{color:#52677f!important}
 #settingsView .price-edit input{background:#fff!important;color:#20344b!important;border:1px solid #ccd9e7!important}
+
+/* 1.17.1 – usunięcie dekoracyjnych znaczników widocznych tylko w zakładce Wycena */
+#quoteView .quote-data::before,
+#quoteView .quote-data::after,
+#quoteView .quote-builder::before,
+#quoteView .quote-builder::after,
+#quoteView .quote-details > summary::before { content:none !important; display:none !important; }
 </style>
 
 </head><body>
