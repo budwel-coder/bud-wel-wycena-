@@ -1,6 +1,6 @@
 {
   "format": "BUDWEL-CLIENTS-1",
-  "updatedAt": "2026-12-04T19:24:42.188Z",
+  "updatedAt": "2026-12-04T19:46:29.396Z",
   "clients": [
     {
       "id": "con-1796412281542",
@@ -10,6 +10,15 @@
       "nip": "",
       "address": "",
       "distance": 0
+    },
+    {
+      "id": "con-1796413588855",
+      "name": "Piotr Czapliński",
+      "phone": "886532925",
+      "email": "",
+      "nip": "",
+      "address": "Sądowa 9",
+      "distance": 30
     }
   ]
 }
