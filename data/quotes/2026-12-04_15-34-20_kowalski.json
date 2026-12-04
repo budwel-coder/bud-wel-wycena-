@@ -1,0 +1,73 @@
+{
+  "format": "BUDWEL-QUOTE-ARCHIVE-1",
+  "app": "BUD-WEL",
+  "version": "1.14",
+  "name": "kowalski",
+  "createdAt": "2026-12-04T14:34:20.470Z",
+  "total": 265,
+  "state": {
+    "fixedCosts": [],
+    "contractorId": "",
+    "client": "",
+    "place": "",
+    "clientPhone": "",
+    "clientEmail": "",
+    "clientAddress": "",
+    "number": "",
+    "date": "2026-12-04",
+    "discount": "0",
+    "advance": "0",
+    "notes": "",
+    "jobDays": "1",
+    "workDaysMonth": "20",
+    "monthlyFixed": "0.00",
+    "vehicleName": "",
+    "fuelConsumption": "8",
+    "fuelPrice": "6.50",
+    "jobDistance": "0",
+    "otherCostName": "",
+    "otherCostAmount": "0",
+    "lines": [
+      {
+        "id": 1796394803457.5889,
+        "category": "Elewacja",
+        "name": "Docieplenie fundamentów",
+        "unit": "m²",
+        "qty": 1,
+        "price": 70
+      },
+      {
+        "id": 1796394805228.6936,
+        "category": "Elewacja",
+        "name": "Docieplenie ościeży",
+        "unit": "mb",
+        "qty": 1,
+        "price": 50
+      },
+      {
+        "id": 1796394807469.2307,
+        "category": "Elewacja",
+        "name": "Docieplenie fundamentów",
+        "unit": "m²",
+        "qty": 1,
+        "price": 70
+      },
+      {
+        "id": 1796394809607.5513,
+        "category": "Elewacja",
+        "name": "Docieplenie cokołu",
+        "unit": "m²",
+        "qty": 1,
+        "price": 60
+      },
+      {
+        "id": 1796394813301.335,
+        "category": "Elewacja",
+        "name": "Demontaż rusztowania",
+        "unit": "m²",
+        "qty": 1,
+        "price": 15
+      }
+    ]
+  }
+}
