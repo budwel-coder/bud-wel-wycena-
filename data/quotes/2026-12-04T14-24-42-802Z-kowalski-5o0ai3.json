@@ -1,0 +1,73 @@
+{
+  "format": "BUDWEL-QUOTE-ARCHIVE-1",
+  "app": "BUD-WEL",
+  "version": "1.13",
+  "name": "kowalski",
+  "createdAt": "2026-12-04T14:24:42.802Z",
+  "total": 298,
+  "state": {
+    "fixedCosts": [],
+    "contractorId": "",
+    "client": "",
+    "place": "",
+    "clientPhone": "",
+    "clientEmail": "",
+    "clientAddress": "",
+    "number": "",
+    "date": "2026-12-04",
+    "discount": "0",
+    "advance": "0",
+    "notes": "",
+    "jobDays": "1",
+    "workDaysMonth": "20",
+    "monthlyFixed": "0.00",
+    "vehicleName": "",
+    "fuelConsumption": "8",
+    "fuelPrice": "6.50",
+    "jobDistance": "0",
+    "otherCostName": "",
+    "otherCostAmount": "0",
+    "lines": [
+      {
+        "id": 1796394229427.5923,
+        "category": "Elewacja",
+        "name": "Montaż okładzin elewacyjnych (np. panele)",
+        "unit": "m²",
+        "qty": 1,
+        "price": 90
+      },
+      {
+        "id": 1796394231634.7559,
+        "category": "Elewacja",
+        "name": "Montaż narożników aluminiowych",
+        "unit": "mb",
+        "qty": 1,
+        "price": 18
+      },
+      {
+        "id": 1796394233472.1658,
+        "category": "Elewacja",
+        "name": "Montaż parapetów zewnętrznych",
+        "unit": "mb",
+        "qty": 1,
+        "price": 60
+      },
+      {
+        "id": 1796394234944.1907,
+        "category": "Elewacja",
+        "name": "Montaż płyt XPS",
+        "unit": "m²",
+        "qty": 1,
+        "price": 65
+      },
+      {
+        "id": 1796394235829.4666,
+        "category": "Elewacja",
+        "name": "Montaż płyt XPS",
+        "unit": "m²",
+        "qty": 1,
+        "price": 65
+      }
+    ]
+  }
+}
