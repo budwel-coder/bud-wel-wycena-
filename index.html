@@ -791,7 +791,7 @@ table{border-collapse:separate!important;border-spacing:0!important}th{backgroun
 </style>
 
 </head><body>
-<header><div class="brand"><img class="brand-logo" src="logo-bud-wel.png" alt="Logo BUD-WEL"><div class="brand-copy"><h1>BUD-WEL · Wyceny</h1><small>Prosty kosztorys robocizny</small></div></div><div class="header-version" aria-label="Wersja aplikacji">Wersja <strong>1.14</strong></div></header>
+<header><div class="brand"><img class="brand-logo" src="logo-bud-wel.png" alt="Logo BUD-WEL"><div class="brand-copy"><h1>BUD-WEL · Wyceny</h1><small>Prosty kosztorys robocizny</small></div></div><div class="header-version" aria-label="Wersja aplikacji">Wersja <strong>1.17</strong></div></header>
 <div class="wrap"><nav class="app-nav no-print" aria-label="Nawigacja">
 <button type="button" class="nav-btn active" id="tabQuote">Wycena</button>
 <button type="button" class="nav-btn" id="tabCosts">Koszty</button>
@@ -801,11 +801,7 @@ table{border-collapse:separate!important;border-spacing:0!important}th{backgroun
 <div id="quoteView"><div class="layout">
 <section class="card no-print quote-data">
 <h2>Dane wyceny</h2>
-<div class="actions quote-file-actions" aria-label="Zapisywanie i otwieranie plików wyceny">
-<button class="secondary" id="saveQuoteFile" type="button">Zapisz wycenę do pliku</button>
-<button class="secondary" id="openQuoteFile" type="button">Otwórz wycenę z pliku</button>
-<input id="quoteFileInput" type="file" accept=".json,application/json" hidden>
-</div>
+
 <details class="soft-panel quote-details"><summary>Dane klienta, numer, rabat i uwagi</summary>
 <div class="fields">
 <div style="grid-column:1/-1"><label>Wybierz kontrahenta z bazy</label><select id="contractorSelect"><option value="">— wybierz kontrahenta lub wpisz dane ręcznie —</option></select></div>
@@ -813,14 +809,14 @@ table{border-collapse:separate!important;border-spacing:0!important}th{backgroun
 <div><label>Miejsce budowy</label><input id="place" placeholder="Adres inwestycji"></div>
 <div><label>Telefon kontrahenta</label><input id="clientPhone" placeholder="Numer telefonu"></div>
 <div><label>E-mail kontrahenta</label><input id="clientEmail" type="email" placeholder="Adres e-mail"></div>
+<div><label>NIP</label><input id="clientNip" inputmode="numeric" placeholder="NIP firmy"></div>
 <div><label>Adres kontrahenta</label><input id="clientAddress" placeholder="Ulica, kod, miejscowość"></div>
 <div><label>Numer wyceny</label><input id="number" placeholder="np. W-001"></div>
 <div><label>Data</label><input id="date" type="date"></div>
 </div>
 <div class="fields"><div><label>Rabat całkowity (%)</label><input id="discount" type="number" min="0" max="100" step=".5" value="0"></div><div><label>Zaliczka (zł)</label><input id="advance" type="number" min="0" step="1" value="0"></div></div>
 <label>Uwagi / zakres prac</label><textarea id="notes" rows="2" placeholder="Dodatkowe ustalenia..."></textarea>
-<div class="actions"><button class="secondary" id="save">Zapisz wycenę</button><button class="secondary" id="load">Wczytaj zapisaną</button></div>
-<div class="actions"><button class="secondary" id="export">Eksport kopii</button><button class="secondary" id="importBtn">Import kopii</button><input id="importFile" type="file" accept="application/json" hidden></div>
+<!-- Usunięto ręczne przyciski zapisu/wczytywania i eksportu/importu kopii. Autozapis lokalny pozostaje aktywny. -->
 <div class="status" id="status"></div>
 <div id="autosaveStatus" role="status" aria-live="polite" style="margin-top:6px;font-size:13px;color:#28734b">● Zapis roboczy aktywny</div>
 </details>
@@ -842,6 +838,7 @@ table{border-collapse:separate!important;border-spacing:0!important}th{backgroun
   <div class="print-head">
     <div class="print-brand"><a href="https://budwel-coder.github.io/bud-wel-wycena-/" aria-label="Otwórz aplikację BUD-WEL" style="display:inline-flex;align-items:center;gap:13px;text-decoration:none;color:inherit"><img src="logo-bud-wel.png" alt="BUD-WEL"><span style="display:flex;flex-direction:column;color:#171717"><strong>BUD-WEL</strong><span>WYCENA PRAC</span></span></a></div>
   </div>
+  <div class="print-client"><div><b>Klient / firma</b><span id="pClient"></span></div><div><b>NIP</b><span id="pClientNip"></span></div><div><b>Adres</b><span id="pClientAddress"></span></div><div><b>Telefon / e-mail</b><span id="pClientContact"></span></div><div><b>Miejsce budowy</b><span id="pPlace"></span></div></div>
   <table class="print-table">
     <thead><tr><th>Zakres prac</th><th class="p-value">Cena</th></tr></thead>
     <tbody id="printLines"></tbody>
@@ -871,6 +868,7 @@ table{border-collapse:separate!important;border-spacing:0!important}th{backgroun
   <div class="print-head">
     <div class="print-brand"><a href="https://budwel-coder.github.io/bud-wel-wycena-/" aria-label="Otwórz aplikację BUD-WEL" style="display:inline-flex;align-items:center;gap:13px;text-decoration:none;color:inherit"><img src="logo-bud-wel.png" alt="BUD-WEL"><span style="display:flex;flex-direction:column;color:#171717"><strong>BUD-WEL</strong><span>WYCENA PRAC</span></span></a></div>
   </div>
+  <div class="print-client"><div><b>Klient / firma</b><span id="previewClient"></span></div><div><b>NIP</b><span id="previewClientNip"></span></div><div><b>Adres</b><span id="previewClientAddress"></span></div><div><b>Telefon / e-mail</b><span id="previewClientContact"></span></div><div><b>Miejsce budowy</b><span id="previewPlace"></span></div></div>
   <table class="print-table">
     <thead><tr><th>Zakres prac</th><th class="p-value">Cena</th></tr></thead>
     <tbody id="previewLines"></tbody>
@@ -1003,16 +1001,17 @@ table{border-collapse:separate!important;border-spacing:0!important}th{backgroun
   <details class="settings-section"><summary><span class="section-title">Baza klientów i kontrahentów</span><span class="section-hint">Dane kontaktowe i odległości</span></summary>
   <section class="contractor-manager">
     <h3>Baza kontrahentów</h3>
-    <p class="muted">Dodaj klienta raz, a przy kolejnej wycenie wybierz go z listy. Dane zostaną automatycznie uzupełnione.</p>
+    <p class="muted">Dodaj klienta raz, a przy kolejnej wycenie wybierz go z listy. Dane zostaną automatycznie uzupełnione. Baza synchronizuje się z GitHubem po zapisaniu zmian.</p>
     <div class="fields">
       <div><label>Nazwa / imię i nazwisko</label><input id="conName" placeholder="np. Jan Kowalski / Firma ABC"></div>
       <div><label>Telefon</label><input id="conPhone" type="tel" placeholder="Telefon kontaktowy"></div>
       <div><label>E-mail</label><input id="conEmail" type="email" placeholder="Adres e-mail"></div>
+      <div><label>NIP firmy (opcjonalnie)</label><input id="conNip" inputmode="numeric" placeholder="10 cyfr"></div>
       <div><label>Adres</label><input id="conAddress" placeholder="Ulica, kod pocztowy, miejscowość"></div>
       <div><label>Odległość od bazy (km, w jedną stronę)</label><input id="conDistance" type="number" min="0" step="0.1" placeholder="np. 30"></div>
     </div>
     <div class="actions"><button id="saveContractor" type="button">+ Zapisz kontrahenta</button><button class="secondary" id="clearContractorForm" type="button">Wyczyść formularz</button></div>
-    <div id="contractorList" class="contractor-list"></div>
+    <div class="actions"><button type="button" class="secondary" id="contractorCloudRefresh">Pobierz / odśwież wspólną bazę z GitHub</button></div><div class="status" id="contractorCloudStatus" role="status" aria-live="polite">Baza klientów jest zapisywana lokalnie na tym urządzeniu.</div><p class="muted" style="font-size:12px">Uwaga: repozytorium jest publiczne. Nazwy, NIP-y, telefony, adresy i e-maile zapisane w bazie mogą być odczytane przez inne osoby. Do prawdziwych danych klientów zalecane jest repozytorium prywatne.</p><div id="contractorList" class="contractor-list"></div>
   </section>
   </details>
   <div class="settings-grid">
@@ -1131,7 +1130,7 @@ function loadContractors(){
  try{contractors=JSON.parse(localStorage.getItem('budwel_contractors')||'[]');if(!Array.isArray(contractors))contractors=[];}catch(e){contractors=[];}
  refreshContractorSelect();renderContractorList();
 }
-function saveContractors(){localStorage.setItem('budwel_contractors',JSON.stringify(contractors));refreshContractorSelect();renderContractorList();}
+function saveContractors(){localStorage.setItem('budwel_contractors',JSON.stringify(contractors));refreshContractorSelect();renderContractorList();if(typeof pushContractorsCloud==='function')pushContractorsCloud();}
 function refreshContractorSelect(){
  const sel=$('contractorSelect');if(!sel)return;
  const selected=sel.value;
@@ -1140,21 +1139,21 @@ function refreshContractorSelect(){
 }
 function renderContractorList(){
  const root=$('contractorList');if(!root)return;
- root.innerHTML=contractors.length?contractors.map(c=>`<div class="contractor-row"><div><b>${esc(c.name)}</b><small>${esc(c.phone||'Brak telefonu')} · ${esc(c.email||'Brak e-maila')}<br>${esc(c.address||'Brak adresu')}<br>Odległość: ${Number(c.distance)||0} km</small></div><div class="contractor-actions"><button class="secondary" type="button" data-edit-con="${esc(c.id)}">Edytuj</button><button class="danger" type="button" data-del-con="${esc(c.id)}">Usuń</button></div></div>`).join(''):'<p class="muted">Baza kontrahentów jest pusta.</p>';
- root.querySelectorAll('[data-edit-con]').forEach(btn=>btn.onclick=()=>{const c=contractors.find(x=>x.id===btn.dataset.editCon);if(!c)return;editingContractorId=c.id;$('conName').value=c.name;$('conPhone').value=c.phone||'';$('conEmail').value=c.email||'';$('conAddress').value=c.address||'';$('conDistance').value=c.distance??'';$('saveContractor').textContent='Zapisz zmiany';});
+ root.innerHTML=contractors.length?contractors.map(c=>`<div class="contractor-row"><div><b>${esc(c.name)}</b><small>${esc(c.phone||'Brak telefonu')} · ${esc(c.email||'Brak e-maila')}<br>${c.nip?'NIP: '+esc(c.nip)+'<br>':''}${esc(c.address||'Brak adresu')}<br>Odległość: ${Number(c.distance)||0} km</small></div><div class="contractor-actions"><button class="secondary" type="button" data-edit-con="${esc(c.id)}">Edytuj</button><button class="danger" type="button" data-del-con="${esc(c.id)}">Usuń</button></div></div>`).join(''):'<p class="muted">Baza kontrahentów jest pusta.</p>';
+ root.querySelectorAll('[data-edit-con]').forEach(btn=>btn.onclick=()=>{const c=contractors.find(x=>x.id===btn.dataset.editCon);if(!c)return;editingContractorId=c.id;$('conName').value=c.name;$('conPhone').value=c.phone||'';$('conEmail').value=c.email||'';$('conNip').value=c.nip||'';$('conAddress').value=c.address||'';$('conDistance').value=c.distance??'';$('saveContractor').textContent='Zapisz zmiany';});
  root.querySelectorAll('[data-del-con]').forEach(btn=>btn.onclick=()=>{if(!confirm('Usunąć tego kontrahenta z bazy?'))return;contractors=contractors.filter(x=>x.id!==btn.dataset.delCon);saveContractors();if($('contractorSelect').value===btn.dataset.delCon)$('contractorSelect').value='';});
 }
-function clearContractorForm(){editingContractorId=null;['conName','conPhone','conEmail','conAddress','conDistance'].forEach(id=>$(id).value='');$('saveContractor').textContent='+ Zapisz kontrahenta';}
+function clearContractorForm(){editingContractorId=null;['conName','conPhone','conEmail','conNip','conAddress','conDistance'].forEach(id=>$(id).value='');$('saveContractor').textContent='+ Zapisz kontrahenta';}
 $('saveContractor').onclick=()=>{
  const name=$('conName').value.trim();if(!name){alert('Wpisz nazwę lub imię i nazwisko kontrahenta.');return;}
- const item={id:editingContractorId||('con-'+Date.now()),name,phone:$('conPhone').value.trim(),email:$('conEmail').value.trim(),address:$('conAddress').value.trim(),distance:Number($('conDistance').value)||0};
+ const nip=$('conNip').value.replace(/[^0-9]/g,'');if(nip&&!validNip(nip)){alert('NIP musi zawierać 10 cyfr i mieć prawidłową sumę kontrolną.');return;}const item={id:editingContractorId||('con-'+Date.now()),name,phone:$('conPhone').value.trim(),email:$('conEmail').value.trim(),nip,address:$('conAddress').value.trim(),distance:Number($('conDistance').value)||0};
  const index=contractors.findIndex(c=>c.id===item.id);if(index>=0)contractors[index]=item;else contractors.push(item);
  saveContractors();clearContractorForm();$('status').textContent='Kontrahent zapisany w bazie.';
 };
 $('clearContractorForm').onclick=clearContractorForm;
 $('contractorSelect').onchange=()=>{
  const c=contractors.find(x=>x.id===$('contractorSelect').value);if(!c)return;
- $('client').value=c.name;$('clientPhone').value=c.phone||'';$('clientEmail').value=c.email||'';$('clientAddress').value=c.address||'';$('jobDistance').value=Number(c.distance)||0;calcCosts();
+ $('client').value=c.name;$('clientPhone').value=c.phone||'';$('clientEmail').value=c.email||'';$('clientNip').value=c.nip||'';$('clientAddress').value=c.address||'';$('jobDistance').value=Number(c.distance)||0;calcCosts();
 };
 
 function renderCatalogTree(){
@@ -1262,6 +1261,7 @@ function addLine(){if(!chosen)return;let qty=Number($('qty').value);if(!(qty>0))
 function totals(){
  let sub=lines.reduce((s,x)=>s+x.qty*x.price,0),d=Math.min(100,Math.max(0,Number($('discount').value)||0)),dv=sub*d/100,total=sub-dv,adv=Math.max(0,Number($('advance').value)||0);
  $('subtotal').textContent=money(sub);$('discountValue').textContent=money(dv);$('total').textContent=money(total);$('advanceValue').textContent=money(adv);$('remaining').textContent=money(total-adv);$('total').dataset.value=String(total);
+ $('pClient').textContent=$('client').value;$('pClientNip').textContent=$('clientNip').value;$('pClientAddress').textContent=$('clientAddress').value;$('pClientContact').textContent=[$('clientPhone').value,$('clientEmail').value].filter(Boolean).join(' · ');$('pPlace').textContent=$('place').value;$('previewClient').textContent=$('client').value;$('previewClientNip').textContent=$('clientNip').value;$('previewClientAddress').textContent=$('clientAddress').value;$('previewClientContact').textContent=[$('clientPhone').value,$('clientEmail').value].filter(Boolean).join(' · ');$('previewPlace').textContent=$('place').value;
  $('pSubtotal').textContent=money(sub);$('pDiscount').textContent=money(dv);$('pTotal').textContent=money(total);$('pAdvance').textContent=money(adv);$('pRemaining').textContent=money(total-adv);
  $('printLines').innerHTML=lines.map(x=>`<tr><td>${esc(x.name)}</td><td class="p-value" style="text-align:right">${money(x.qty*x.price)}</td></tr>`).join('')||'<tr><td colspan="2">Nie dodano pozycji do wyceny.</td></tr>';
  $('previewSubtotal').textContent=money(sub);$('previewDiscount').textContent=money(dv);$('previewTotal').textContent=money(total);$('previewAdvance').textContent=money(adv);$('previewRemaining').textContent=money(total-adv);
@@ -1293,8 +1293,8 @@ function calcCosts(){
  $('costFixedOut').textContent=money(fixed);$('costFuelOut').textContent=money(fuel);$('costOtherOut').textContent=money(other);$('costTotalOut').textContent=money(cost);$('profitOut').textContent=money(revenue-cost);
 }
 ['jobDays','workDaysMonth','fuelConsumption','fuelPrice','jobDistance','otherCostAmount'].forEach(id=>$(id).addEventListener('input',calcCosts));
-function getState(){return {fixedCosts:JSON.parse(JSON.stringify(fixedCosts)),contractorId:$('contractorSelect').value,client:$('client').value,place:$('place').value,clientPhone:$('clientPhone').value,clientEmail:$('clientEmail').value,clientAddress:$('clientAddress').value,number:$('number').value,date:$('date').value,discount:$('discount').value,advance:$('advance').value,notes:$('notes').value,jobDays:$('jobDays').value,workDaysMonth:$('workDaysMonth').value,monthlyFixed:$('monthlyFixed').value,vehicleName:$('vehicleName').value,fuelConsumption:$('fuelConsumption').value,fuelPrice:$('fuelPrice').value,jobDistance:$('jobDistance').value,otherCostName:$('otherCostName').value,otherCostAmount:$('otherCostAmount').value,lines};}
-function setState(s){if(Array.isArray(s.fixedCosts)){fixedCosts=s.fixedCosts;saveFixedCosts();renderFixedCosts();}['client','place','clientPhone','clientEmail','clientAddress','number','date','discount','advance','notes'].forEach(k=>$(k).value=s[k]??'');$('contractorSelect').value=s.contractorId||'';['jobDays','workDaysMonth','monthlyFixed','vehicleName','fuelConsumption','fuelPrice','jobDistance','otherCostName','otherCostAmount'].forEach(k=>$(k).value=s[k]??({jobDays:1,workDaysMonth:20,fuelConsumption:8,fuelPrice:6.5,otherCostAmount:0}[k]??''));lines=Array.isArray(s.lines)?s.lines:[];renderLines();calcCosts();}
+function getState(){return {fixedCosts:JSON.parse(JSON.stringify(fixedCosts)),contractorId:$('contractorSelect').value,client:$('client').value,place:$('place').value,clientPhone:$('clientPhone').value,clientEmail:$('clientEmail').value,clientNip:$('clientNip').value,clientAddress:$('clientAddress').value,number:$('number').value,date:$('date').value,discount:$('discount').value,advance:$('advance').value,notes:$('notes').value,jobDays:$('jobDays').value,workDaysMonth:$('workDaysMonth').value,monthlyFixed:$('monthlyFixed').value,vehicleName:$('vehicleName').value,fuelConsumption:$('fuelConsumption').value,fuelPrice:$('fuelPrice').value,jobDistance:$('jobDistance').value,otherCostName:$('otherCostName').value,otherCostAmount:$('otherCostAmount').value,lines};}
+function setState(s){if(Array.isArray(s.fixedCosts)){fixedCosts=s.fixedCosts;saveFixedCosts();renderFixedCosts();}['client','place','clientPhone','clientEmail','clientNip','clientAddress','number','date','discount','advance','notes'].forEach(k=>$(k).value=s[k]??'');$('contractorSelect').value=s.contractorId||'';['jobDays','workDaysMonth','monthlyFixed','vehicleName','fuelConsumption','fuelPrice','jobDistance','otherCostName','otherCostAmount'].forEach(k=>$(k).value=s[k]??({jobDays:1,workDaysMonth:20,fuelConsumption:8,fuelPrice:6.5,otherCostAmount:0}[k]??''));lines=Array.isArray(s.lines)?s.lines:[];renderLines();calcCosts();}
 
 // Automatyczny zapis roboczy bieżącej wyceny wyłącznie na tym urządzeniu.
 let autoSaveTimer=null,autoSavePending=false,autoSaveRestoring=false;
@@ -1308,26 +1308,6 @@ setInterval(()=>{if(autoSavePending)saveDraftNow();else saveDraftNow();},5000);
 window.addEventListener('pagehide',()=>{clearTimeout(autoSaveTimer);saveDraftNow();});
 window.addEventListener('beforeunload',e=>{if(autoSavePending&&!saveDraftNow()){e.preventDefault();e.returnValue='Masz niezapisane zmiany w wycenie.';}});
 $('category').onchange=renderResults;$('search').oninput=renderResults;$('add').onclick=addLine;$('discount').oninput=totals;$('advance').oninput=totals;$('clear').onclick=()=>{if(confirm('Usunąć wszystkie pozycje?')){lines=[];renderLines();}};
-$('save').onclick=()=>{let s=getState(),key=s.number||'Ostatnia wycena';let all=JSON.parse(localStorage.getItem('budwel_quotes')||'{}');all[key]=s;localStorage.setItem('budwel_quotes',JSON.stringify(all));$('status').textContent='Wycena zapisana na tym urządzeniu.';};
-$('load').onclick=()=>{let all=JSON.parse(localStorage.getItem('budwel_quotes')||'{}'),keys=Object.keys(all);if(!keys.length){alert('Brak zapisanych wycen.');return;}let key=prompt('Wpisz numer wyceny do wczytania:\n'+keys.join('\n'),keys[keys.length-1]);if(key&&all[key])setState(all[key]);};
-$('export').onclick=()=>{
- try{
-  const storage={};
-  for(let i=0;i<localStorage.length;i++){
-   const key=localStorage.key(i);
-   if(key && key.startsWith('budwel_')) storage[key]=localStorage.getItem(key);
-  }
-  // Utrwal aktualne dane terminarza i pozostałe dane robocze w kopii.
-  storage.budwel_appointments=JSON.stringify(appointments);
-  storage.budwel_contractors=JSON.stringify(contractors);
-  storage.budwel_fixed_costs=JSON.stringify(fixedCosts);
-  storage.budwel_quotes=localStorage.getItem('budwel_quotes')||'{}';
-  const backup={format:'BUDWEL-BACKUP-2',app:'BUD-WEL',createdAt:new Date().toISOString(),storage,current:getState(),appointments};
-  const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json;charset=utf-8'});
-  download(blob,'BUD-WEL-kopia-zapasowa-'+new Date().toISOString().slice(0,10)+'.json');
-  $('status').textContent='Kopia zapasowa została przygotowana (w tym terminarz). Sprawdź folder Pobrane lub aplikację Pliki.';
- }catch(err){alert('Nie udało się utworzyć kopii: '+err.message);}
-};
 function download(blob,name){
  const url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download=name;a.style.display='none';document.body.appendChild(a);a.click();a.remove();
@@ -1385,32 +1365,7 @@ $('quoteFileInput').onchange=async e=>{
  }catch(err){alert('Nie udało się otworzyć wyceny: '+(err.message||err));}
  finally{e.target.value='';}
 };
-$('importBtn').onclick=()=>$('importFile').click();
-$('importFile').onchange=async e=>{
- const file=e.target.files&&e.target.files[0];if(!file)return;
- try{
-  const obj=JSON.parse(await file.text());
-  if(obj.format==='BUDWEL-BACKUP-2' && obj.storage && typeof obj.storage==='object'){
-   if(!confirm('Przywrócić kopię z '+(obj.createdAt||'nieznanej daty')+'? Aktualne wyceny, terminarz, kontrahenci, koszty, cennik i ustawienia zostaną zastąpione danymi z kopii.'))return;
-   Object.keys(localStorage).filter(k=>k.startsWith('budwel_')).forEach(k=>localStorage.removeItem(k));
-   Object.entries(obj.storage).forEach(([k,v])=>{if(k.startsWith('budwel_')&&typeof v==='string')localStorage.setItem(k,v);});
-   if(Array.isArray(obj.appointments))localStorage.setItem('budwel_appointments',JSON.stringify(obj.appointments));
-   if(obj.current)localStorage.setItem('budwel_current',JSON.stringify(obj.current));
-   alert('Kopia została przywrócona, razem z terminarzem. Aplikacja zostanie odświeżona.');location.reload();
-  }else if(obj.format==='BUDWEL-WYCENA-1'){
-   if(!confirm('Przywrócić starszą kopię BUD-WEL? Dane wycen, terminarza, kontrahentów i kosztów zostaną zastąpione.'))return;
-   localStorage.setItem('budwel_quotes',JSON.stringify(obj.quotes||{}));
-   if(Array.isArray(obj.contractors))localStorage.setItem('budwel_contractors',JSON.stringify(obj.contractors));
-   if(Array.isArray(obj.fixedCosts))localStorage.setItem('budwel_fixed_costs',JSON.stringify(obj.fixedCosts));
-   if(Array.isArray(obj.appointments))localStorage.setItem('budwel_appointments',JSON.stringify(obj.appointments));
-   if(obj.current)localStorage.setItem('budwel_current',JSON.stringify(obj.current));
-   alert('Starsza kopia została przywrócona. Aplikacja zostanie odświeżona.');location.reload();
-  }else throw Error('To nie jest rozpoznawalna kopia aplikacji BUD-WEL.');
- }catch(err){alert('Nie udało się przywrócić kopii: '+err.message);}
- finally{e.target.value='';}
-};
-
- // --- Synchronizacja BUD-WEL 1.09: niezmienne kopie JSON bez nadpisywania wspólnego pliku ---
+// --- Synchronizacja BUD-WEL 1.09: niezmienne kopie JSON bez nadpisywania wspólnego pliku ---
  const GH_OWNER='budwel-coder', GH_REPO='bud-wel-wycena-', GH_BRANCH='budwel-data';
  const GH_FILE='data/budwel-backup.json';
  const GH_API='https://api.github.com';
@@ -1455,7 +1410,7 @@ $('importFile').onchange=async e=>{
    storage.budwel_fixed_costs=JSON.stringify(fixedCosts);
    storage.budwel_appointments=JSON.stringify(appointments);
    storage.budwel_current=JSON.stringify(getState());
-   return {format:'BUDWEL-PLAIN-BACKUP-1',app:'BUD-WEL',version:'1.14',updatedAt:new Date().toISOString(),storage};
+   return {format:'BUDWEL-PLAIN-BACKUP-1',app:'BUD-WEL',version:'1.17',updatedAt:new Date().toISOString(),storage};
  }
  async function ghFingerprintStorage(storage){
    const stable=JSON.stringify(Object.keys(storage||{}).sort().reduce((o,k)=>(o[k]=storage[k],o),{}));
@@ -1496,6 +1451,18 @@ $('importFile').onchange=async e=>{
    if(!token){ghStatus('Do wysyłania danych wklej token GitHub.',true);return null;}
    return token;
  }
+
+ // Wspólna baza klientów/kontrahentów w osobnym pliku GitHub.
+ const GH_CLIENTS_FILE='data/clients.json';
+ let clientsCloudBusy=false,clientsCloudTimer=null;
+ const clientCloudStatus=(msg,isError=false)=>{const el=$('contractorCloudStatus');if(el){el.textContent=msg;el.style.color=isError?'#b42318':'#28734b';}};
+ function validNip(nip){if(!/^\d{10}$/.test(nip))return false;const w=[6,5,7,2,3,4,5,6,7];const sum=w.reduce((a,x,i)=>a+x*Number(nip[i]),0)%11;return sum!==10&&sum===Number(nip[9]);}
+ async function clientsCloudRead(token){try{const f=await ghRequest('/repos/'+GH_OWNER+'/'+GH_REPO+'/contents/'+GH_CLIENTS_FILE+'?ref='+encodeURIComponent(GH_BRANCH),token);const raw=atob((f.content||'').replace(/\n/g,''));const bytes=Uint8Array.from(raw,c=>c.charCodeAt(0));const obj=JSON.parse(new TextDecoder().decode(bytes));return Array.isArray(obj.clients)?obj.clients:[];}catch(e){if(e.status===404)return null;throw e;}}
+ async function clientsCloudWrite(token,list){await ghEnsureBranch(token);const payload=JSON.stringify({format:'BUDWEL-CLIENTS-1',updatedAt:new Date().toISOString(),clients:list},null,2);await ghPutFile(GH_CLIENTS_FILE,token,payload,'BUD-WEL 1.17: aktualizacja wspólnej bazy klientów');}
+ async function pushContractorsCloud(){if(clientsCloudBusy)return;const token=ghTokenRequired();if(!token){clientCloudStatus('Klienci zapisani lokalnie. Wklej token GitHub, aby udostępnić bazę na innych urządzeniach.',true);return;}clientsCloudBusy=true;try{await clientsCloudWrite(token,contractors);clientCloudStatus('✓ Baza klientów zapisana na GitHub. Dostępna na pozostałych urządzeniach.');}catch(e){clientCloudStatus('Nie udało się zsynchronizować bazy klientów: '+e.message,true);}finally{clientsCloudBusy=false;}}
+ async function refreshContractorsCloud(){if(clientsCloudBusy)return;const token=ghTokenRequired();if(!token){clientCloudStatus('Baza klientów działa lokalnie. Wklej token GitHub, aby pobrać wspólną bazę.',true);return;}clientsCloudBusy=true;try{const remote=await clientsCloudRead(token);if(remote===null){if(contractors.length){await clientsCloudWrite(token,contractors);clientCloudStatus('Utworzono wspólną bazę klientów na GitHub.');}else clientCloudStatus('Wspólna baza klientów jest gotowa. Dodaj pierwszego kontrahenta.');}else{contractors=remote;localStorage.setItem('budwel_contractors',JSON.stringify(contractors));refreshContractorSelect();renderContractorList();clientCloudStatus('✓ Pobrano '+contractors.length+' klientów z GitHub.');}}catch(e){clientCloudStatus('Nie udało się pobrać bazy klientów: '+e.message,true);}finally{clientsCloudBusy=false;}}
+ $('contractorCloudRefresh')?.addEventListener('click',refreshContractorsCloud);
+
  $('ghTest').onclick=async()=>{
    const token=$('ghToken').value.trim();if($('ghRemember').checked)ghRememberToken();
    if(!token){ghStatus('Wklej token GitHub, aby sprawdzić uprawnienia zapisu.',true);return;}
@@ -1531,7 +1498,7 @@ $('importFile').onchange=async e=>{
      const unique= Math.random().toString(36).slice(2,8);
      const archivePath='data/backups/'+stamp+'-'+safeName+'-'+unique+'.json';
      const serialized=JSON.stringify(backup);
-     await ghPutFile(archivePath,token,serialized,'BUD-WEL 1.14: nowa kopia '+backupName);
+     await ghPutFile(archivePath,token,serialized,'BUD-WEL 1.17: nowa kopia '+backupName);
      localStorage.setItem(GH_REMOTE_VERSION_KEY,backup.updatedAt);
      await ghSetBaseline();
      ghStatus('Zapisano nową kopię „'+backupName+'”. Nie nadpisano żadnej wcześniejszej kopii. Pozostałe urządzenia pobiorą najnowszą kopię automatycznie.');
@@ -1576,7 +1543,7 @@ $('importFile').onchange=async e=>{
  async function qList(){const token=ghTokenRequired();if(!token)return null;return await ghRequest('/repos/'+GH_OWNER+'/'+GH_REPO+'/contents/'+GH_QUOTES_DIR+'?ref='+encodeURIComponent(GH_BRANCH),token);}
  async function qRefresh(){const sel=$('ghQuoteSelect');sel.innerHTML='<option value="">Pobieram archiwum…</option>';try{const files=await qList();if(!files)return;const list=Array.isArray(files)?files.filter(f=>f.type==='file'&&f.name.endsWith('.json')).sort((a,b)=>b.name.localeCompare(a.name)):[];sel.innerHTML='';if(!list.length){sel.innerHTML='<option value="">Brak zapisanych wycen</option>';qStatus('Archiwum jest puste.');return;}list.forEach(f=>{const o=document.createElement('option');o.value=f.path;const match=f.name.match(/^(\d{4})-(\d{2})-(\d{2})_(\d{2})-(\d{2})-(\d{2})_(.+)\.json$/);o.textContent=match?`${match[7]} · ${match[3]}.${match[2]}.${match[1]} ${match[4]}:${match[5]}:${match[6]}`:f.name.replace(/\.json$/,'');sel.appendChild(o);});qStatus('Znaleziono '+list.length+' wycen w archiwum GitHub.');}catch(e){sel.innerHTML='<option value="">Nie udało się pobrać archiwum</option>';qStatus('Błąd odczytu archiwum: '+e.message,true);}}
  $('ghQuoteRefresh').onclick=qRefresh;
- $('ghQuoteSave').onclick=async()=>{const token=ghTokenRequired();if(!token)return;const btn=$('ghQuoteSave');btn.disabled=true;qStatus('Zapisuję bieżącą wycenę…');try{await ghEnsureBranch(token);const state=getState();if(!state.lines.length&&!state.client&&!state.number)throw new Error('Bieżąca wycena jest pusta.');const name=($('ghQuoteName').value||state.number||state.client||'Wycena BUD-WEL').trim().slice(0,70);const createdAt=new Date();const payload={format:'BUDWEL-QUOTE-ARCHIVE-1',app:'BUD-WEL',version:'1.14',name,createdAt:createdAt.toISOString(),total:Number(($('total').dataset.value||'0').replace(',','.'))||0,state};const pad=n=>String(n).padStart(2,'0');const stamp=[createdAt.getFullYear(),pad(createdAt.getMonth()+1),pad(createdAt.getDate())].join('-')+'_'+[pad(createdAt.getHours()),pad(createdAt.getMinutes()),pad(createdAt.getSeconds())].join('-');const path=GH_QUOTES_DIR+'/'+stamp+'_'+qSafeName(name)+'.json';await ghPutFile(path,token,JSON.stringify(payload,null,2),'BUD-WEL 1.14: archiwum wyceny '+name);$('ghQuoteName').value='';qStatus('Zapisano wycenę „'+name+'” w GitHub.');await qRefresh();}catch(e){qStatus('Nie udało się zapisać wyceny: '+e.message,true);}finally{btn.disabled=false;}};
+ $('ghQuoteSave').onclick=async()=>{const token=ghTokenRequired();if(!token)return;const btn=$('ghQuoteSave');btn.disabled=true;qStatus('Zapisuję bieżącą wycenę…');try{await ghEnsureBranch(token);const state=getState();if(!state.lines.length&&!state.client&&!state.number)throw new Error('Bieżąca wycena jest pusta.');const name=($('ghQuoteName').value||state.number||state.client||'Wycena BUD-WEL').trim().slice(0,70);const createdAt=new Date();const payload={format:'BUDWEL-QUOTE-ARCHIVE-1',app:'BUD-WEL',version:'1.17',name,createdAt:createdAt.toISOString(),total:Number(($('total').dataset.value||'0').replace(',','.'))||0,state};const pad=n=>String(n).padStart(2,'0');const stamp=[createdAt.getFullYear(),pad(createdAt.getMonth()+1),pad(createdAt.getDate())].join('-')+'_'+[pad(createdAt.getHours()),pad(createdAt.getMinutes()),pad(createdAt.getSeconds())].join('-');const path=GH_QUOTES_DIR+'/'+stamp+'_'+qSafeName(name)+'.json';await ghPutFile(path,token,JSON.stringify(payload,null,2),'BUD-WEL 1.17: archiwum wyceny '+name);$('ghQuoteName').value='';qStatus('Zapisano wycenę „'+name+'” w GitHub.');await qRefresh();}catch(e){qStatus('Nie udało się zapisać wyceny: '+e.message,true);}finally{btn.disabled=false;}};
  $('ghQuoteRestore').onclick=async()=>{const path=$('ghQuoteSelect').value;if(!path){qStatus('Najpierw wybierz wycenę z listy.',true);return;}const token=ghTokenRequired();if(!token)return;if(!confirm('Przywrócić wybraną wycenę? Aktualnie otwarta wycena na tym urządzeniu zostanie zastąpiona.'))return;const btn=$('ghQuoteRestore');btn.disabled=true;qStatus('Pobieram wybraną wycenę…');try{const file=await ghRequest('/repos/'+GH_OWNER+'/'+GH_REPO+'/contents/'+path+'?ref='+encodeURIComponent(GH_BRANCH),token);const obj=JSON.parse(qDecodeB64(file.content));if(obj.format!=='BUDWEL-QUOTE-ARCHIVE-1'||!obj.state||!Array.isArray(obj.state.lines))throw new Error('Plik nie jest prawidłową wyceną BUD-WEL.');setState(obj.state);scheduleDraftSave();switchTab('quote');qStatus('Przywrócono wycenę „'+(obj.name||'bez nazwy')+'”. Zapisano ją również jako bieżącą wycenę na tym urządzeniu.');}catch(e){qStatus('Nie udało się przywrócić wyceny: '+e.message,true);}finally{btn.disabled=false;}};
  $('ghQuoteDelete').onclick=async()=>{const path=$('ghQuoteSelect').value;if(!path){qStatus('Najpierw wybierz wycenę.',true);return;}const token=ghTokenRequired();if(!token)return;if(!confirm('Usunąć wybraną kopię wyceny z GitHuba? Tej operacji nie można cofnąć.'))return;const btn=$('ghQuoteDelete');btn.disabled=true;qStatus('Usuwam kopię…');try{const file=await ghRequest('/repos/'+GH_OWNER+'/'+GH_REPO+'/contents/'+path+'?ref='+encodeURIComponent(GH_BRANCH),token);await ghRequest('/repos/'+GH_OWNER+'/'+GH_REPO+'/contents/'+path,token,{method:'DELETE',body:JSON.stringify({message:'BUD-WEL: usunięcie archiwum wyceny',sha:file.sha,branch:GH_BRANCH})});qStatus('Usunięto wybraną kopię.');await qRefresh();}catch(e){qStatus('Nie udało się usunąć kopii: '+e.message,true);}finally{btn.disabled=false;}};
  async function ghPull(manual=false){
@@ -1616,6 +1583,8 @@ $('importFile').onchange=async e=>{
  }
  // Na nowym urządzeniu odbiór jest publiczny; pierwsze pobranie zatwierdza użytkownik.
  setTimeout(ghLoadArchives,2500);
+ setTimeout(refreshContractorsCloud,1800);
+ setInterval(()=>{if(!document.hidden)refreshContractorsCloud();},60000);
  setTimeout(ghPoll,5000);
  setInterval(ghPoll,30000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)ghPoll();});
