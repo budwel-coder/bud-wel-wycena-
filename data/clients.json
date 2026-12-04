@@ -1,15 +1,5 @@
 {
   "format": "BUDWEL-CLIENTS-1",
-  "updatedAt": "2026-12-04T16:51:59.479Z",
-  "clients": [
-    {
-      "id": "con-1796403118845",
-      "name": "Jan Kowalski",
-      "phone": "886532925",
-      "email": "",
-      "nip": "",
-      "address": "Szkolna 10",
-      "distance": 30
-    }
-  ]
+  "updatedAt": "2026-12-04T16:52:19.730Z",
+  "clients": []
 }
