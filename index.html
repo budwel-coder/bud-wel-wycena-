@@ -767,7 +767,7 @@ table{border-collapse:separate!important;border-spacing:0!important}th{backgroun
 
 
 <style id="budwel-unified-settings-111">
-/* BUD-WEL 1.11 — ujednolicenie sekcji przeglądania cennika */
+/* BUD-WEL 1.12 — ujednolicenie sekcji przeglądania cennika */
 #settingsView .settings-tree{background:#fff!important;border:1px solid #dce5ef!important;border-radius:16px!important;padding:18px!important;box-shadow:0 4px 18px rgba(34,58,86,.055)!important;color:#20344b!important}
 #settingsView .settings-tree .settings-section{background:#fff!important;border:1px solid #dce5ef!important;border-radius:14px!important;color:#20344b!important}
 #settingsView .settings-tree .settings-section>summary{color:#2d5f91!important}
@@ -791,7 +791,7 @@ table{border-collapse:separate!important;border-spacing:0!important}th{backgroun
 </style>
 
 </head><body>
-<header><div class="brand"><img class="brand-logo" src="logo-bud-wel.png" alt="Logo BUD-WEL"><div class="brand-copy"><h1>BUD-WEL · Wyceny</h1><small>Prosty kosztorys robocizny</small></div></div><div class="header-version" aria-label="Wersja aplikacji">Wersja <strong>1.11</strong></div></header>
+<header><div class="brand"><img class="brand-logo" src="logo-bud-wel.png" alt="Logo BUD-WEL"><div class="brand-copy"><h1>BUD-WEL · Wyceny</h1><small>Prosty kosztorys robocizny</small></div></div><div class="header-version" aria-label="Wersja aplikacji">Wersja <strong>1.14</strong></div></header>
 <div class="wrap"><nav class="app-nav no-print" aria-label="Nawigacja">
 <button type="button" class="nav-btn active" id="tabQuote">Wycena</button>
 <button type="button" class="nav-btn" id="tabCosts">Koszty</button>
@@ -822,6 +822,7 @@ table{border-collapse:separate!important;border-spacing:0!important}th{backgroun
 <div class="actions"><button class="secondary" id="save">Zapisz wycenę</button><button class="secondary" id="load">Wczytaj zapisaną</button></div>
 <div class="actions"><button class="secondary" id="export">Eksport kopii</button><button class="secondary" id="importBtn">Import kopii</button><input id="importFile" type="file" accept="application/json" hidden></div>
 <div class="status" id="status"></div>
+<div id="autosaveStatus" role="status" aria-live="polite" style="margin-top:6px;font-size:13px;color:#28734b">● Zapis roboczy aktywny</div>
 </details>
 </section>
 
@@ -986,6 +987,15 @@ table{border-collapse:separate!important;border-spacing:0!important}th{backgroun
       </div>
       <div class="status" id="ghStatus" role="status" aria-live="polite"></div>
       <p class="muted" style="font-size:12px;margin-top:8px">Token jest wymagany tylko do zapisu. Na nowym urządzeniu pierwsze pobranie może wymagać potwierdzenia. Po pierwszej synchronizacji nowe wersje będą pobierane automatycznie, jeśli na urządzeniu nie ma lokalnych, niezapisanych zmian.</p>
+      <div class="soft-panel" id="quoteCloudArchive" style="margin-top:18px;padding:14px;border:1px solid #dce5ef;border-radius:14px;background:#f8fafd">
+        <h3 style="margin-top:0">Archiwum gotowych wycen · GitHub</h3>
+        <p class="muted">Osobne archiwum wycen dostępne z Maca i iPada. Korzysta z tego samego tokenu GitHub co kopie cennika. Zapis roboczy na urządzeniu nadal działa niezależnie.</p>
+        <div class="fields"><div class="wide"><label for="ghQuoteName">Nazwa archiwizowanej wyceny</label><input id="ghQuoteName" maxlength="70" placeholder="np. Łazienka – Kowalski"></div></div>
+        <div class="actions"><button type="button" id="ghQuoteSave">Zapisz bieżącą wycenę w GitHub</button></div>
+        <div class="fields" style="margin-top:12px"><div class="wide"><label for="ghQuoteSelect">Zapisane wyceny</label><select id="ghQuoteSelect"><option value="">Kliknij „Odśwież archiwum”</option></select></div></div>
+        <div class="actions"><button type="button" class="secondary" id="ghQuoteRefresh">Odśwież archiwum</button><button type="button" class="secondary" id="ghQuoteRestore">Przywróć wybraną wycenę</button><button type="button" class="danger" id="ghQuoteDelete">Usuń wybraną kopię</button></div>
+        <div class="status" id="ghQuoteStatus" role="status" aria-live="polite"></div>
+      </div>
     </div>
   </details>
 
@@ -1285,6 +1295,18 @@ function calcCosts(){
 ['jobDays','workDaysMonth','fuelConsumption','fuelPrice','jobDistance','otherCostAmount'].forEach(id=>$(id).addEventListener('input',calcCosts));
 function getState(){return {fixedCosts:JSON.parse(JSON.stringify(fixedCosts)),contractorId:$('contractorSelect').value,client:$('client').value,place:$('place').value,clientPhone:$('clientPhone').value,clientEmail:$('clientEmail').value,clientAddress:$('clientAddress').value,number:$('number').value,date:$('date').value,discount:$('discount').value,advance:$('advance').value,notes:$('notes').value,jobDays:$('jobDays').value,workDaysMonth:$('workDaysMonth').value,monthlyFixed:$('monthlyFixed').value,vehicleName:$('vehicleName').value,fuelConsumption:$('fuelConsumption').value,fuelPrice:$('fuelPrice').value,jobDistance:$('jobDistance').value,otherCostName:$('otherCostName').value,otherCostAmount:$('otherCostAmount').value,lines};}
 function setState(s){if(Array.isArray(s.fixedCosts)){fixedCosts=s.fixedCosts;saveFixedCosts();renderFixedCosts();}['client','place','clientPhone','clientEmail','clientAddress','number','date','discount','advance','notes'].forEach(k=>$(k).value=s[k]??'');$('contractorSelect').value=s.contractorId||'';['jobDays','workDaysMonth','monthlyFixed','vehicleName','fuelConsumption','fuelPrice','jobDistance','otherCostName','otherCostAmount'].forEach(k=>$(k).value=s[k]??({jobDays:1,workDaysMonth:20,fuelConsumption:8,fuelPrice:6.5,otherCostAmount:0}[k]??''));lines=Array.isArray(s.lines)?s.lines:[];renderLines();calcCosts();}
+
+// Automatyczny zapis roboczy bieżącej wyceny wyłącznie na tym urządzeniu.
+let autoSaveTimer=null,autoSavePending=false,autoSaveRestoring=false;
+function saveDraftNow(){if(autoSaveRestoring)return true;try{localStorage.setItem('budwel_current',JSON.stringify(getState()));autoSavePending=false;const el=$('autosaveStatus');if(el){el.textContent='✓ Zapisano automatycznie na tym urządzeniu · '+new Date().toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit',second:'2-digit'});el.style.color='#28734b';}return true;}catch(err){autoSavePending=true;const el=$('autosaveStatus');if(el){el.textContent='! Nie udało się zapisać automatycznie. Sprawdź wolne miejsce w przeglądarce.';el.style.color='#b42318';}console.error('Autozapis BUD-WEL:',err);return false;}}
+function scheduleDraftSave(){if(autoSaveRestoring)return;autoSavePending=true;const el=$('autosaveStatus');if(el){el.textContent='Zapisywanie…';el.style.color='#9a6700';}clearTimeout(autoSaveTimer);autoSaveTimer=setTimeout(saveDraftNow,450);}
+// Zapisuj zmiany w polach wyceny, a także po operacjach dodawania/usuwania pozycji.
+document.addEventListener('input',e=>{if(e.target.closest('#quoteView')||e.target.closest('#costsView'))scheduleDraftSave();},true);
+document.addEventListener('change',e=>{if(e.target.closest('#quoteView')||e.target.closest('#costsView'))scheduleDraftSave();},true);
+document.addEventListener('click',e=>{if(e.target.closest('#quoteView button'))scheduleDraftSave();},true);
+setInterval(()=>{if(autoSavePending)saveDraftNow();else saveDraftNow();},5000);
+window.addEventListener('pagehide',()=>{clearTimeout(autoSaveTimer);saveDraftNow();});
+window.addEventListener('beforeunload',e=>{if(autoSavePending&&!saveDraftNow()){e.preventDefault();e.returnValue='Masz niezapisane zmiany w wycenie.';}});
 $('category').onchange=renderResults;$('search').oninput=renderResults;$('add').onclick=addLine;$('discount').oninput=totals;$('advance').oninput=totals;$('clear').onclick=()=>{if(confirm('Usunąć wszystkie pozycje?')){lines=[];renderLines();}};
 $('save').onclick=()=>{let s=getState(),key=s.number||'Ostatnia wycena';let all=JSON.parse(localStorage.getItem('budwel_quotes')||'{}');all[key]=s;localStorage.setItem('budwel_quotes',JSON.stringify(all));$('status').textContent='Wycena zapisana na tym urządzeniu.';};
 $('load').onclick=()=>{let all=JSON.parse(localStorage.getItem('budwel_quotes')||'{}'),keys=Object.keys(all);if(!keys.length){alert('Brak zapisanych wycen.');return;}let key=prompt('Wpisz numer wyceny do wczytania:\n'+keys.join('\n'),keys[keys.length-1]);if(key&&all[key])setState(all[key]);};
@@ -1433,7 +1455,7 @@ $('importFile').onchange=async e=>{
    storage.budwel_fixed_costs=JSON.stringify(fixedCosts);
    storage.budwel_appointments=JSON.stringify(appointments);
    storage.budwel_current=JSON.stringify(getState());
-   return {format:'BUDWEL-PLAIN-BACKUP-1',app:'BUD-WEL',version:'1.09',updatedAt:new Date().toISOString(),storage};
+   return {format:'BUDWEL-PLAIN-BACKUP-1',app:'BUD-WEL',version:'1.14',updatedAt:new Date().toISOString(),storage};
  }
  async function ghFingerprintStorage(storage){
    const stable=JSON.stringify(Object.keys(storage||{}).sort().reduce((o,k)=>(o[k]=storage[k],o),{}));
@@ -1509,7 +1531,7 @@ $('importFile').onchange=async e=>{
      const unique= Math.random().toString(36).slice(2,8);
      const archivePath='data/backups/'+stamp+'-'+safeName+'-'+unique+'.json';
      const serialized=JSON.stringify(backup);
-     await ghPutFile(archivePath,token,serialized,'BUD-WEL 1.09: nowa kopia '+backupName);
+     await ghPutFile(archivePath,token,serialized,'BUD-WEL 1.14: nowa kopia '+backupName);
      localStorage.setItem(GH_REMOTE_VERSION_KEY,backup.updatedAt);
      await ghSetBaseline();
      ghStatus('Zapisano nową kopię „'+backupName+'”. Nie nadpisano żadnej wcześniejszej kopii. Pozostałe urządzenia pobiorą najnowszą kopię automatycznie.');
@@ -1546,6 +1568,17 @@ $('importFile').onchange=async e=>{
    }catch(e){ghStatus('Nie udało się przywrócić kopii: '+e.message,true);}
    finally{button.disabled=false;}
  };
+ // --- Archiwum gotowych wycen: osobne pliki w data/quotes, ten sam token GitHub ---
+ const GH_QUOTES_DIR='data/quotes';
+ const qStatus=(message,isError=false)=>{const el=$('ghQuoteStatus');if(el){el.textContent=message;el.style.color=isError?'#b42318':'inherit';}};
+ const qSafeName=value=>String(value||'wycena').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9_-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,55)||'wycena';
+ const qDecodeB64=value=>{const bin=atob(String(value||'').replace(/\n/g,''));const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));return new TextDecoder().decode(bytes);};
+ async function qList(){const token=ghTokenRequired();if(!token)return null;return await ghRequest('/repos/'+GH_OWNER+'/'+GH_REPO+'/contents/'+GH_QUOTES_DIR+'?ref='+encodeURIComponent(GH_BRANCH),token);}
+ async function qRefresh(){const sel=$('ghQuoteSelect');sel.innerHTML='<option value="">Pobieram archiwum…</option>';try{const files=await qList();if(!files)return;const list=Array.isArray(files)?files.filter(f=>f.type==='file'&&f.name.endsWith('.json')).sort((a,b)=>b.name.localeCompare(a.name)):[];sel.innerHTML='';if(!list.length){sel.innerHTML='<option value="">Brak zapisanych wycen</option>';qStatus('Archiwum jest puste.');return;}list.forEach(f=>{const o=document.createElement('option');o.value=f.path;const match=f.name.match(/^(\d{4})-(\d{2})-(\d{2})_(\d{2})-(\d{2})-(\d{2})_(.+)\.json$/);o.textContent=match?`${match[7]} · ${match[3]}.${match[2]}.${match[1]} ${match[4]}:${match[5]}:${match[6]}`:f.name.replace(/\.json$/,'');sel.appendChild(o);});qStatus('Znaleziono '+list.length+' wycen w archiwum GitHub.');}catch(e){sel.innerHTML='<option value="">Nie udało się pobrać archiwum</option>';qStatus('Błąd odczytu archiwum: '+e.message,true);}}
+ $('ghQuoteRefresh').onclick=qRefresh;
+ $('ghQuoteSave').onclick=async()=>{const token=ghTokenRequired();if(!token)return;const btn=$('ghQuoteSave');btn.disabled=true;qStatus('Zapisuję bieżącą wycenę…');try{await ghEnsureBranch(token);const state=getState();if(!state.lines.length&&!state.client&&!state.number)throw new Error('Bieżąca wycena jest pusta.');const name=($('ghQuoteName').value||state.number||state.client||'Wycena BUD-WEL').trim().slice(0,70);const createdAt=new Date();const payload={format:'BUDWEL-QUOTE-ARCHIVE-1',app:'BUD-WEL',version:'1.14',name,createdAt:createdAt.toISOString(),total:Number(($('total').dataset.value||'0').replace(',','.'))||0,state};const pad=n=>String(n).padStart(2,'0');const stamp=[createdAt.getFullYear(),pad(createdAt.getMonth()+1),pad(createdAt.getDate())].join('-')+'_'+[pad(createdAt.getHours()),pad(createdAt.getMinutes()),pad(createdAt.getSeconds())].join('-');const path=GH_QUOTES_DIR+'/'+stamp+'_'+qSafeName(name)+'.json';await ghPutFile(path,token,JSON.stringify(payload,null,2),'BUD-WEL 1.14: archiwum wyceny '+name);$('ghQuoteName').value='';qStatus('Zapisano wycenę „'+name+'” w GitHub.');await qRefresh();}catch(e){qStatus('Nie udało się zapisać wyceny: '+e.message,true);}finally{btn.disabled=false;}};
+ $('ghQuoteRestore').onclick=async()=>{const path=$('ghQuoteSelect').value;if(!path){qStatus('Najpierw wybierz wycenę z listy.',true);return;}const token=ghTokenRequired();if(!token)return;if(!confirm('Przywrócić wybraną wycenę? Aktualnie otwarta wycena na tym urządzeniu zostanie zastąpiona.'))return;const btn=$('ghQuoteRestore');btn.disabled=true;qStatus('Pobieram wybraną wycenę…');try{const file=await ghRequest('/repos/'+GH_OWNER+'/'+GH_REPO+'/contents/'+path+'?ref='+encodeURIComponent(GH_BRANCH),token);const obj=JSON.parse(qDecodeB64(file.content));if(obj.format!=='BUDWEL-QUOTE-ARCHIVE-1'||!obj.state||!Array.isArray(obj.state.lines))throw new Error('Plik nie jest prawidłową wyceną BUD-WEL.');setState(obj.state);scheduleDraftSave();switchTab('quote');qStatus('Przywrócono wycenę „'+(obj.name||'bez nazwy')+'”. Zapisano ją również jako bieżącą wycenę na tym urządzeniu.');}catch(e){qStatus('Nie udało się przywrócić wyceny: '+e.message,true);}finally{btn.disabled=false;}};
+ $('ghQuoteDelete').onclick=async()=>{const path=$('ghQuoteSelect').value;if(!path){qStatus('Najpierw wybierz wycenę.',true);return;}const token=ghTokenRequired();if(!token)return;if(!confirm('Usunąć wybraną kopię wyceny z GitHuba? Tej operacji nie można cofnąć.'))return;const btn=$('ghQuoteDelete');btn.disabled=true;qStatus('Usuwam kopię…');try{const file=await ghRequest('/repos/'+GH_OWNER+'/'+GH_REPO+'/contents/'+path+'?ref='+encodeURIComponent(GH_BRANCH),token);await ghRequest('/repos/'+GH_OWNER+'/'+GH_REPO+'/contents/'+path,token,{method:'DELETE',body:JSON.stringify({message:'BUD-WEL: usunięcie archiwum wyceny',sha:file.sha,branch:GH_BRANCH})});qStatus('Usunięto wybraną kopię.');await qRefresh();}catch(e){qStatus('Nie udało się usunąć kopii: '+e.message,true);}finally{btn.disabled=false;}};
  async function ghPull(manual=false){
    const button=$('ghPull');if(manual)button.disabled=true;
    try{
@@ -1588,7 +1621,7 @@ $('importFile').onchange=async e=>{
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)ghPoll();});
 
 $('previewQuote').onclick=()=>{totals();switchTab('preview');};$('backToQuote').onclick=()=>switchTab('quote');init();renderFixedCosts();calcCosts();
- try{const savedCurrent=localStorage.getItem('budwel_current');if(savedCurrent){const parsed=JSON.parse(savedCurrent);if(parsed&&Array.isArray(parsed.lines))setState(parsed);}}catch(e){console.warn('Nie udało się odtworzyć bieżącej wyceny',e);}
+ try{autoSaveRestoring=true;const savedCurrent=localStorage.getItem('budwel_current');if(savedCurrent){const parsed=JSON.parse(savedCurrent);if(parsed&&Array.isArray(parsed.lines))setState(parsed);}}catch(e){console.warn('Nie udało się odtworzyć bieżącej wyceny',e);}finally{autoSaveRestoring=false;}saveDraftNow();
 renderCalendar();renderAppointmentList();
 if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script></body></html>
