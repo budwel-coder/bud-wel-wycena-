@@ -1128,7 +1128,7 @@ function loadContractors(){
  try{contractors=JSON.parse(localStorage.getItem('budwel_contractors')||'[]');if(!Array.isArray(contractors))contractors=[];}catch(e){contractors=[];}
  refreshContractorSelect();renderContractorList();
 }
-function saveContractors(){localStorage.setItem('budwel_contractors',JSON.stringify(contractors));refreshContractorSelect();renderContractorList();if(typeof pushContractorsCloud==='function')pushContractorsCloud();}
+function saveContractors(){localStorage.setItem('budwel_contractors',JSON.stringify(contractors));refreshContractorSelect();renderContractorList();if(typeof pushContractorsCloud==='function')return pushContractorsCloud();return Promise.resolve(false);}
 function refreshContractorSelect(){
  const sel=$('contractorSelect');if(!sel)return;
  const selected=sel.value;
@@ -1142,11 +1142,21 @@ function renderContractorList(){
  root.querySelectorAll('[data-del-con]').forEach(btn=>btn.onclick=()=>{if(!confirm('Usunąć tego kontrahenta z bazy?'))return;contractors=contractors.filter(x=>x.id!==btn.dataset.delCon);saveContractors();if($('contractorSelect').value===btn.dataset.delCon)$('contractorSelect').value='';});
 }
 function clearContractorForm(){editingContractorId=null;['conName','conPhone','conEmail','conNip','conAddress','conDistance'].forEach(id=>$(id).value='');$('saveContractor').textContent='+ Zapisz kontrahenta';}
-$('saveContractor').onclick=()=>{
+$('saveContractor').onclick=async()=>{
  const name=$('conName').value.trim();if(!name){alert('Wpisz nazwę lub imię i nazwisko kontrahenta.');return;}
- const nip=$('conNip').value.replace(/[^0-9]/g,'');if(nip&&!validNip(nip)){alert('NIP musi zawierać 10 cyfr i mieć prawidłową sumę kontrolną.');return;}const item={id:editingContractorId||('con-'+Date.now()),name,phone:$('conPhone').value.trim(),email:$('conEmail').value.trim(),nip,address:$('conAddress').value.trim(),distance:Number($('conDistance').value)||0};
+ const nip=$('conNip').value.replace(/[^0-9]/g,'');if(nip&&!validNip(nip)){alert('NIP musi zawierać 10 cyfr i mieć prawidłową sumę kontrolną.');return;}
+ const btn=$('saveContractor');const oldLabel=btn.textContent;
+ const item={id:editingContractorId||('con-'+Date.now()),name,phone:$('conPhone').value.trim(),email:$('conEmail').value.trim(),nip,address:$('conAddress').value.trim(),distance:Number($('conDistance').value)||0};
  const index=contractors.findIndex(c=>c.id===item.id);if(index>=0)contractors[index]=item;else contractors.push(item);
- saveContractors();clearContractorForm();$('status').textContent='Kontrahent zapisany w bazie.';
+ btn.disabled=true;btn.textContent='Zapisywanie…';
+ clientCloudStatus('Zapisuję kontrahenta na tym urządzeniu…');
+ try{
+   const syncResult=saveContractors();
+   clearContractorForm();
+   clientCloudStatus('✓ Kontrahent zapisany lokalnie. Wysyłam wspólną bazę na GitHub…');
+   await syncResult;
+ }catch(e){clientCloudStatus('Kontrahent zapisany lokalnie, ale synchronizacja nie powiodła się: '+e.message,true);}
+ finally{btn.disabled=false;btn.textContent=oldLabel;}
 };
 $('clearContractorForm').onclick=clearContractorForm;
 $('contractorSelect').onchange=()=>{
@@ -1400,7 +1410,7 @@ $('category').onchange=renderResults;$('search').oninput=renderResults;$('add').
  function validNip(nip){if(!/^\d{10}$/.test(nip))return false;const w=[6,5,7,2,3,4,5,6,7];const sum=w.reduce((a,x,i)=>a+x*Number(nip[i]),0)%11;return sum!==10&&sum===Number(nip[9]);}
  async function clientsCloudRead(token){try{const f=await ghRequest('/repos/'+GH_OWNER+'/'+GH_REPO+'/contents/'+GH_CLIENTS_FILE+'?ref='+encodeURIComponent(GH_BRANCH),token);const raw=atob((f.content||'').replace(/\n/g,''));const bytes=Uint8Array.from(raw,c=>c.charCodeAt(0));const obj=JSON.parse(new TextDecoder().decode(bytes));return Array.isArray(obj.clients)?obj.clients:[];}catch(e){if(e.status===404)return null;throw e;}}
  async function clientsCloudWrite(token,list){await ghEnsureBranch(token);const payload=JSON.stringify({format:'BUDWEL-CLIENTS-1',updatedAt:new Date().toISOString(),clients:list},null,2);await ghPutFile(GH_CLIENTS_FILE,token,payload,'BUD-WEL 1.15: aktualizacja wspólnej bazy klientów');}
- async function pushContractorsCloud(){if(clientsCloudBusy)return;const token=ghTokenRequired();if(!token){clientCloudStatus('Klienci zapisani lokalnie. Wklej token GitHub, aby udostępnić bazę na innych urządzeniach.',true);return;}clientsCloudBusy=true;try{await clientsCloudWrite(token,contractors);clientCloudStatus('✓ Baza klientów zapisana na GitHub. Dostępna na pozostałych urządzeniach.');}catch(e){clientCloudStatus('Nie udało się zsynchronizować bazy klientów: '+e.message,true);}finally{clientsCloudBusy=false;}}
+ async function pushContractorsCloud(){if(clientsCloudBusy){clientCloudStatus('Synchronizacja kontrahentów już trwa. Poczekaj na jej zakończenie.');return false;}const token=ghTokenRequired();if(!token){clientCloudStatus('✓ Kontrahent zapisany lokalnie. Nie wysłano go na GitHub — wklej token w sekcji Synchronizacja z GitHub.',true);return false;}clientsCloudBusy=true;clientCloudStatus('Wysyłam bazę kontrahentów na GitHub…');try{await clientsCloudWrite(token,contractors);clientCloudStatus('✓ Kontrahent zapisany na GitHub. Wspólna baza jest dostępna na pozostałych urządzeniach.');return true;}catch(e){clientCloudStatus('Kontrahent zapisany lokalnie, ale nie udało się wysłać go na GitHub: '+e.message,true);return false;}finally{clientsCloudBusy=false;}}
  async function refreshContractorsCloud(){if(clientsCloudBusy)return;const token=ghTokenRequired();if(!token){clientCloudStatus('Baza klientów działa lokalnie. Wklej token GitHub, aby pobrać wspólną bazę.',true);return;}clientsCloudBusy=true;try{const remote=await clientsCloudRead(token);if(remote===null){if(contractors.length){await clientsCloudWrite(token,contractors);clientCloudStatus('Utworzono wspólną bazę klientów na GitHub.');}else clientCloudStatus('Wspólna baza klientów jest gotowa. Dodaj pierwszego kontrahenta.');}else{contractors=remote;localStorage.setItem('budwel_contractors',JSON.stringify(contractors));refreshContractorSelect();renderContractorList();clientCloudStatus('✓ Pobrano '+contractors.length+' klientów z GitHub.');}}catch(e){clientCloudStatus('Nie udało się pobrać bazy klientów: '+e.message,true);}finally{clientsCloudBusy=false;}}
  $('contractorCloudRefresh')?.addEventListener('click',refreshContractorsCloud);
 
