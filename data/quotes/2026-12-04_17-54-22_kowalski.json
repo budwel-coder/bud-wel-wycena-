@@ -1,0 +1,58 @@
+{
+  "format": "BUDWEL-QUOTE-ARCHIVE-1",
+  "app": "BUD-WEL",
+  "version": "1.15",
+  "name": "kowalski",
+  "createdAt": "2026-12-04T16:54:22.123Z",
+  "total": 165,
+  "state": {
+    "fixedCosts": [],
+    "contractorId": "",
+    "client": "Jan Kowalski",
+    "place": "",
+    "clientPhone": "886532925",
+    "clientEmail": "",
+    "clientNip": "",
+    "clientAddress": "Szkolna 10",
+    "number": "",
+    "date": "2026-12-04",
+    "discount": "0",
+    "advance": "0",
+    "notes": "",
+    "jobDays": "1",
+    "workDaysMonth": "20",
+    "monthlyFixed": "0.00",
+    "vehicleName": "",
+    "fuelConsumption": "8",
+    "fuelPrice": "6.50",
+    "jobDistance": "30",
+    "otherCostName": "",
+    "otherCostAmount": "0",
+    "lines": [
+      {
+        "id": 1796403236665.2717,
+        "category": "Elewacja",
+        "name": "Klejenie styropianu grafitowego",
+        "unit": "m²",
+        "qty": 1,
+        "price": 55
+      },
+      {
+        "id": 1796403238753.1646,
+        "category": "Elewacja",
+        "name": "Klejenie styropianu na sufit",
+        "unit": "m²",
+        "qty": 1,
+        "price": 60
+      },
+      {
+        "id": 1796403240624.1946,
+        "category": "Elewacja",
+        "name": "Klejenie styropianu",
+        "unit": "m²",
+        "qty": 1,
+        "price": 50
+      }
+    ]
+  }
+}
