@@ -1523,16 +1523,18 @@ $('category').onchange=renderResults;$('search').oninput=renderResults;$('add').
    }catch(e){ghStatus('Nie udało się zapisać kopii: '+e.message,true);}
    finally{button.disabled=false;}
  };
- async function ghListArchives(){
+ async function ghListArchives(token){
    const path='/repos/'+GH_OWNER+'/'+GH_REPO+'/contents/data/backups?ref='+encodeURIComponent(GH_BRANCH);
-   const files=await ghRequest(path,'');
+   const files=await ghRequest(path,token);
    return Array.isArray(files)?files.filter(f=>f.type==='file'&&f.name.endsWith('.json')).sort((a,b)=>b.name.localeCompare(a.name)):[];
  }
  async function ghLoadArchives(){
    const select=$('ghArchiveSelect');if(!select)return;
    select.innerHTML='<option value="">Pobieram listę kopii…</option>';
    try{
-     const jsonFiles=await ghListArchives();
+     const token=ghTokenRequired();
+     if(!token){select.innerHTML='<option value="">Wklej token GitHub, aby pobrać listę kopii</option>';return;}
+     const jsonFiles=await ghListArchives(token);
      select.innerHTML='';
      if(!jsonFiles.length){select.innerHTML='<option value="">Brak zapisanych kopii</option>';ghStatus('Nie znaleziono jeszcze kopii w archiwum.');return;}
      jsonFiles.forEach(f=>{const o=document.createElement('option');o.value=f.download_url||('https://raw.githubusercontent.com/'+GH_OWNER+'/'+GH_REPO+'/'+GH_BRANCH+'/data/backups/'+f.name);o.textContent=f.name.replace(/\.json$/,'');select.appendChild(o);});
