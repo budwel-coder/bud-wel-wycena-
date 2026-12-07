@@ -790,6 +790,71 @@ table{border-collapse:separate!important;border-spacing:0!important}th{backgroun
 #settingsView .price-edit input{background:#fff!important;color:#20344b!important;border:1px solid #ccd9e7!important}
 </style>
 
+
+<style id="budwel-unified-light-theme">
+:root{
+ --navy:#244b70!important;--blue:#2d6fb7!important;--bg:#f3f7fc!important;
+ --line:#d8e5f2!important;--muted:#667d96!important;--green:#2d8a68!important;
+ color-scheme:light!important;
+}
+html,body{background:#f3f7fc!important;color:#294c70!important}
+body{background:linear-gradient(180deg,#f5f8fc 0%,#edf3fa 100%)!important;color:#294c70!important}
+h1,h2,h3,h4,strong,b{color:#244b70}
+h2{color:#244b70!important}
+h2:after{background:#8bb8ed!important}
+label{color:#425f7d!important}
+input,select,textarea{
+ background:#fff!important;color:#294c70!important;border:1px solid #cbdced!important;
+ box-shadow:none!important
+}
+input:focus,select:focus,textarea:focus{border-color:#6b9ed2!important;box-shadow:0 0 0 3px rgba(45,111,183,.12)!important}
+::placeholder{color:#8a9db2!important}
+button{background:#2d6fb7!important;color:#fff!important;border:1px solid #2d6fb7!important;box-shadow:none!important}
+button.secondary,button:not(.green):not(.danger){ }
+button.secondary{background:#eaf2fa!important;color:#294f75!important;border:1px solid #d2e1f0!important}
+button.danger{background:#fff1f0!important;color:#b42318!important;border:1px solid #f0c8c4!important}
+button.green{background:#2d6fb7!important;color:#fff!important}
+.card,.panel,.section,.settings-card,.quote-panel,.catalog-tools,.results,.tablewrap,
+.contractor-manager,.catalog-tree,.tree-category,.tree-subcategory,
+.calendar-wrap,.calendar-grid,.calendar-header,.calendar-toolbar{
+ background:#fff!important;color:#294c70!important;border-color:#d8e5f2!important;
+ box-shadow:0 4px 16px rgba(36,75,112,.045)!important
+}
+.contractor-manager{border:1px solid #d8e5f2!important;background:#fff!important}
+.contractor-manager h3{color:#244b70!important}
+.contractor-row{background:#f4f8fc!important;border:1px solid #d8e5f2!important;color:#294c70!important}
+.contractor-row b{color:#244b70!important}
+.contractor-row small{color:#667d96!important}
+.catalog-tools{background:#f7faff!important;border:1px solid #d8e5f2!important}
+.catalog-tools summary,.tree-category>summary,.tree-subcategory>summary{color:#244b70!important}
+.results{background:#fff!important;border:1px solid #d8e5f2!important}
+.result{background:#fff!important;color:#294c70!important;border-bottom:1px solid #e4edf6!important}
+.result:hover{background:#f2f7fc!important}
+.result b{color:#244b70!important}
+.result small,.muted,.catalog-price-row small{color:#667d96!important}
+.catalog-price-row{background:#f7faff!important;border-color:#d8e5f2!important}
+.catalog-tree{background:#fff!important}
+.tree-category{background:#f7faff!important;border-color:#d8e5f2!important}
+.tree-category>summary,.tree-subcategory>summary{background:#f4f8fc!important;color:#244b70!important}
+th{background:#eaf2fa!important;color:#244b70!important}
+th,td{border-bottom:1px solid #d8e5f2!important}
+table{background:#fff!important;color:#294c70!important}
+td input{background:#fff!important;color:#294c70!important}
+.totals{border-top:1px solid #d8e5f2!important}
+.grand{color:#244b70!important}
+.status{color:#2d8a68!important}
+.calendar-weekday{background:#eaf2fa!important;color:#244b70!important;border-color:#d8e5f2!important}
+.calendar-day{background:#fff!important;color:#294c70!important;border-color:#e1eaf3!important}
+.calendar-day.outside{background:#f5f8fc!important}
+.calendar-day.today{box-shadow:inset 0 0 0 2px #6b9ed2!important}
+.calendar-day-number{color:#526f8d!important}
+.calendar-event{background:#e5f0fb!important;color:#244b70!important}
+.app-nav{background:#eaf2fa!important;border-color:#d8e5f2!important}
+.app-nav .nav-btn{color:#526f8d!important}
+.app-nav .nav-btn.active{background:#fff!important;color:#244b70!important;border-color:#cbdced!important}
+hr{border-color:#d8e5f2!important}
+</style>
+
 </head><body>
 <header><div class="brand"><img class="brand-logo" src="logo-bud-wel.png" alt="Logo BUD-WEL"><div class="brand-copy"><h1>BUD-WEL · Wyceny</h1><small>Prosty kosztorys robocizny</small></div></div><div class="header-version" aria-label="Wersja aplikacji">Wersja <strong>1.15</strong></div></header>
 <div class="wrap"><nav class="app-nav no-print" aria-label="Nawigacja">
@@ -838,7 +903,7 @@ table{border-collapse:separate!important;border-spacing:0!important}th{backgroun
   </div>
   <div class="print-client"><div><b>Klient / firma</b><span id="pClient"></span></div><div><b>NIP</b><span id="pClientNip"></span></div><div><b>Adres</b><span id="pClientAddress"></span></div><div><b>Telefon / e-mail</b><span id="pClientContact"></span></div><div><b>Miejsce budowy</b><span id="pPlace"></span></div></div>
   <table class="print-table">
-    <thead><tr><th>Zakres prac</th><th class="p-value">Cena</th></tr></thead>
+    <thead><tr><th>Zakres prac</th><th class="p-qty">Ilość</th><th class="p-unit">J.m.</th><th class="p-price">Cena jednostkowa</th><th class="p-value">Wartość</th></tr></thead>
     <tbody id="printLines"></tbody>
   </table>
   <div class="print-summary">
@@ -868,7 +933,7 @@ table{border-collapse:separate!important;border-spacing:0!important}th{backgroun
   </div>
   <div class="print-client"><div><b>Klient / firma</b><span id="previewClient"></span></div><div><b>NIP</b><span id="previewClientNip"></span></div><div><b>Adres</b><span id="previewClientAddress"></span></div><div><b>Telefon / e-mail</b><span id="previewClientContact"></span></div><div><b>Miejsce budowy</b><span id="previewPlace"></span></div></div>
   <table class="print-table">
-    <thead><tr><th>Zakres prac</th><th class="p-value">Cena</th></tr></thead>
+    <thead><tr><th>Zakres prac</th><th class="p-qty">Ilość</th><th class="p-unit">J.m.</th><th class="p-price">Cena jednostkowa</th><th class="p-value">Wartość</th></tr></thead>
     <tbody id="previewLines"></tbody>
   </table>
   <div class="print-summary">
@@ -1271,9 +1336,9 @@ function totals(){
  $('subtotal').textContent=money(sub);$('discountValue').textContent=money(dv);$('total').textContent=money(total);$('advanceValue').textContent=money(adv);$('remaining').textContent=money(total-adv);$('total').dataset.value=String(total);
  $('pClient').textContent=$('client').value;$('pClientNip').textContent=$('clientNip').value;$('pClientAddress').textContent=$('clientAddress').value;$('pClientContact').textContent=[$('clientPhone').value,$('clientEmail').value].filter(Boolean).join(' · ');$('pPlace').textContent=$('place').value;$('previewClient').textContent=$('client').value;$('previewClientNip').textContent=$('clientNip').value;$('previewClientAddress').textContent=$('clientAddress').value;$('previewClientContact').textContent=[$('clientPhone').value,$('clientEmail').value].filter(Boolean).join(' · ');$('previewPlace').textContent=$('place').value;
  $('pSubtotal').textContent=money(sub);$('pDiscount').textContent=money(dv);$('pTotal').textContent=money(total);$('pAdvance').textContent=money(adv);$('pRemaining').textContent=money(total-adv);
- $('printLines').innerHTML=lines.map(x=>`<tr><td>${esc(x.name)}</td><td class="p-value" style="text-align:right">${money(x.qty*x.price)}</td></tr>`).join('')||'<tr><td colspan="2">Nie dodano pozycji do wyceny.</td></tr>';
+ $('printLines').innerHTML=lines.map(x=>`<tr><td>${esc(x.name)}</td><td class="p-qty">${Number(x.qty||0).toLocaleString('pl-PL',{maximumFractionDigits:2})}</td><td class="p-unit">${esc(x.unit||'')}</td><td class="p-price">${money(x.price)}</td><td class="p-value">${money(x.qty*x.price)}</td></tr>`).join('')||'<tr><td colspan="5">Nie dodano pozycji do wyceny.</td></tr>';
  $('previewSubtotal').textContent=money(sub);$('previewDiscount').textContent=money(dv);$('previewTotal').textContent=money(total);$('previewAdvance').textContent=money(adv);$('previewRemaining').textContent=money(total-adv);
- $('previewLines').innerHTML=lines.map(x=>`<tr><td>${esc(x.name)}</td><td class="p-value" style="text-align:right">${money(x.qty*x.price)}</td></tr>`).join('')||'<tr><td colspan="2">Nie dodano pozycji do wyceny.</td></tr>';
+ $('previewLines').innerHTML=lines.map(x=>`<tr><td>${esc(x.name)}</td><td class="p-qty">${Number(x.qty||0).toLocaleString('pl-PL',{maximumFractionDigits:2})}</td><td class="p-unit">${esc(x.unit||'')}</td><td class="p-price">${money(x.price)}</td><td class="p-value">${money(x.qty*x.price)}</td></tr>`).join('')||'<tr><td colspan="5">Nie dodano pozycji do wyceny.</td></tr>';
  $('pNotes').textContent='';$('previewNotes').textContent='';$('printFooter').textContent='';
  if(typeof calcCosts==='function')calcCosts();
 }
