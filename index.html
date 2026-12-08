@@ -908,8 +908,9 @@ hr{border-color:#d8e5f2!important}
 }
 </style>
 
-</head><body>
-<header><div class="brand"><img class="brand-logo" src="logo-bud-wel.png" alt="Logo BUD-WEL"><div class="brand-copy"><h1>BUD-WEL · Wyceny</h1><small>Prosty kosztorys robocizny</small></div></div><div class="header-version" aria-label="Wersja aplikacji">Wersja <strong>1.15</strong></div></header>
+<style>.catalog-service-edit{align-items:flex-end;flex-wrap:wrap}.catalog-service-fields{display:grid;grid-template-columns:minmax(180px,2fr) minmax(75px,.7fr);gap:8px;flex:1 1 300px}.catalog-service-fields label{display:grid;gap:4px;font-size:11px;color:var(--muted,#aaa)}.catalog-service-fields input{width:100%;min-width:0;padding:8px;border-radius:8px;border:1px solid var(--line,#555);background:#111;color:#fff}.catalog-delete-service{padding:8px 10px;white-space:nowrap}@media(max-width:520px){.catalog-service-fields{grid-template-columns:1fr 80px}.catalog-service-edit .price-edit{flex-direction:row;align-items:center;flex:1 1 110px}.catalog-delete-service{flex:0 0 auto}}
+</style>\n</head><body>
+<header><div class="brand"><img class="brand-logo" src="logo-bud-wel.png" alt="Logo BUD-WEL"><div class="brand-copy"><h1>BUD-WEL · Wyceny</h1><small>Prosty kosztorys robocizny</small></div></div><div class="header-version" aria-label="Wersja aplikacji">Wersja <strong>1.18.7</strong></div></header>
 <div class="wrap"><nav class="app-nav no-print" aria-label="Nawigacja">
 <button type="button" class="nav-btn active" id="tabQuote">Wycena</button>
 <button type="button" class="nav-btn" id="tabCosts">Koszty</button>
@@ -978,10 +979,7 @@ hr{border-color:#d8e5f2!important}
 <section id="previewView" class="card preview-view" hidden>
   <div class="preview-toolbar no-print">
     <div><h2>Podgląd wyceny</h2><p class="muted">Wydruk lub zapis PDF wybierzesz z menu przeglądarki.</p></div>
-    <div class="actions no-print" style="display:flex;gap:8px;flex-wrap:wrap;margin:0">
-      <button type="button" id="saveQuotePdf">Zapisz PDF / Drukuj</button>
-      <button type="button" class="secondary" id="backToQuote">Wróć do wyceny</button>
-    </div>
+    <button type="button" class="secondary" id="backToQuote">Wróć do wyceny</button>
   </div>
   <div id="previewPaper" class="preview-paper">
   <div class="print-head">
@@ -1297,12 +1295,22 @@ function renderCatalogTree(){
  root.innerHTML=`<details class="tree-category" open><summary>▣ ${esc(cat.replaceAll('_',' '))}<small>${items.length} usług</small></summary>
  ${subs.map(sub=>{const rows=items.map((x,index)=>({x,index})).filter(o=>(o.x.subcategory||DEFAULT_SUB)===sub);
  return `<details class="tree-subcategory" open><summary>↳ ${esc(sub)}<small>${rows.length} usług</small></summary>
- <div class="catalog-price-list">${rows.map(({x,index})=>`<div class="catalog-price-row"><div><b>${esc(x.name)}</b><small>${esc(x.unit)}</small></div><label class="price-edit"><span>Cena zł</span><input type="number" min="0" step="0.01" value="${Number(x.price)||0}" data-price-index="${index}" aria-label="Cena ${esc(x.name)}"></label></div>`).join('')||'<div class="tree-empty">Brak usług</div>'}</div></details>`;
+ <div class="catalog-price-list">${rows.map(({x,index})=>`<div class="catalog-price-row catalog-service-edit"><div class="catalog-service-fields"><label>Nazwa usługi<input type="text" value="${esc(x.name)}" data-service-name="${index}" aria-label="Nazwa usługi"></label><label>Jednostka<input type="text" value="${esc(x.unit)}" data-service-unit="${index}" aria-label="Jednostka"></label></div><label class="price-edit"><span>Cena zł</span><input type="number" min="0" step="0.01" value="${Number(x.price)||0}" data-price-index="${index}" aria-label="Cena ${esc(x.name)}"></label><button type="button" class="danger catalog-delete-service" data-service-delete="${index}">Usuń</button></div>`).join('')||'<div class="tree-empty">Brak usług</div>'}</div></details>`;
  }).join('')}</details>`;
  root.querySelectorAll('[data-price-index]').forEach(input=>input.addEventListener('change',()=>{
   const i=Number(input.dataset.priceIndex),value=Number(input.value);
   if(!Number.isFinite(value)||value<0){alert('Wpisz prawidłową cenę.');input.value=Number(CATALOG[cat][i]?.price)||0;return;}
   CATALOG[cat][i].price=value;saveCustomCatalog();renderResults();$('status').textContent='Zapisano nową cenę usługi w bazie cennika.';
+ }));
+ root.querySelectorAll('[data-service-name],[data-service-unit]').forEach(input=>input.addEventListener('change',()=>{
+  const i=Number(input.dataset.serviceName??input.dataset.serviceUnit),field=input.hasAttribute('data-service-name')?'name':'unit',value=input.value.trim();
+  if(!value){alert(field==='name'?'Nazwa usługi nie może być pusta.':'Jednostka nie może być pusta.');input.value=CATALOG[cat][i]?.[field]||'';return;}
+  CATALOG[cat][i][field]=value;saveCustomCatalog();renderResults();$('status').textContent=field==='name'?'Zapisano nową nazwę usługi w cenniku.':'Zapisano nową jednostkę usługi w cenniku.';
+ }));
+ root.querySelectorAll('[data-service-delete]').forEach(button=>button.addEventListener('click',()=>{
+  const i=Number(button.dataset.serviceDelete),service=CATALOG[cat]?.[i];if(!service)return;
+  if(!confirm('Usunąć usługę „'+service.name+'” z kategorii „'+cat+'”?\n\nPozycje już dodane do bieżącej wyceny pozostaną bez zmian.'))return;
+  CATALOG[cat].splice(i,1);saveCustomCatalog();renderCatalogTree();renderResults();$('status').textContent='Usunięto usługę „'+service.name+'” z cennika.';
  }));
 }
 $('catalogCategorySelect')?.addEventListener('change',renderCatalogTree);
@@ -1663,7 +1671,7 @@ $('category').onchange=renderResults;$('search').oninput=renderResults;$('add').
  setInterval(ghPoll,30000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)ghPoll();});
 
-$('previewQuote').onclick=()=>{totals();switchTab('preview');};$('saveQuotePdf').onclick=()=>{window.print();};$('backToQuote').onclick=()=>switchTab('quote');init();renderFixedCosts();calcCosts();
+$('previewQuote').onclick=()=>{totals();switchTab('preview');};$('backToQuote').onclick=()=>switchTab('quote');init();renderFixedCosts();calcCosts();
  try{autoSaveRestoring=true;const savedCurrent=localStorage.getItem('budwel_current');if(savedCurrent){const parsed=JSON.parse(savedCurrent);if(parsed&&Array.isArray(parsed.lines))setState(parsed);}}catch(e){console.warn('Nie udało się odtworzyć bieżącej wyceny',e);}finally{autoSaveRestoring=false;}saveDraftNow();
 renderCalendar();renderAppointmentList();
 if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
