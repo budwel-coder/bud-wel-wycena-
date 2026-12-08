@@ -855,6 +855,59 @@ td input{background:#fff!important;color:#294c70!important}
 hr{border-color:#d8e5f2!important}
 </style>
 
+
+<style id="budwel-one-document-preview-and-print">
+/* Podgląd i wydruk korzystają z jednego dokumentu: #previewPaper. */
+@media print {
+  @page { size: A4 portrait; margin: 8mm; }
+  html, body { margin:0!important; padding:0!important; width:auto!important; min-height:0!important; background:#fff!important; }
+  body * { visibility:hidden!important; }
+  #printDocument { display:none!important; }
+  #previewView {
+    display:block!important; visibility:visible!important;
+    position:absolute!important; left:0!important; top:0!important;
+    width:100%!important; max-width:none!important;
+    margin:0!important; padding:0!important; border:0!important;
+    border-radius:0!important; box-shadow:none!important; background:#fff!important;
+  }
+  #previewView, #previewView * { visibility:visible!important; }
+  #previewView .preview-toolbar { display:none!important; }
+  #previewView #previewPaper {
+    display:block!important; visibility:visible!important;
+    position:static!important; width:100%!important; max-width:none!important;
+    min-height:0!important; height:auto!important; box-sizing:border-box!important;
+    margin:0!important; padding:0!important; border:0!important;
+    border-radius:0!important; box-shadow:none!important; background:#fff!important;
+    color:#171717!important; font:8pt/1.18 Arial,Helvetica,sans-serif!important;
+    overflow:visible!important;
+  }
+  #previewView #previewPaper * { visibility:visible!important; color:#171717!important; }
+  #previewView #previewPaper .print-head { display:flex!important; align-items:center!important; margin:0 0 3mm!important; padding:0 0 2.5mm!important; break-after:avoid!important; }
+  #previewView #previewPaper .print-brand img { width:17mm!important; height:14mm!important; max-width:17mm!important; max-height:14mm!important; object-fit:contain!important; }
+  #previewView #previewPaper .print-client { display:grid!important; grid-template-columns:1fr 1fr!important; gap:1.5mm 6mm!important; margin:0 0 2.5mm!important; }
+  #previewView #previewPaper .print-client div { min-height:0!important; padding:0 0 1mm!important; }
+  #previewView #previewPaper .print-client b { font-size:6pt!important; margin-bottom:.5mm!important; }
+  #previewView #previewPaper .print-client span { font-size:7pt!important; }
+  #previewView #previewPaper table.print-table { display:table!important; width:100%!important; table-layout:fixed!important; border-collapse:collapse!important; margin:0!important; font-size:7.2pt!important; }
+  #previewView #previewPaper .print-table thead { display:table-header-group!important; }
+  #previewView #previewPaper .print-table tr { height:auto!important; break-inside:avoid!important; page-break-inside:avoid!important; }
+  #previewView #previewPaper .print-table th, #previewView #previewPaper .print-table td {
+    box-sizing:border-box!important; padding:1.4mm 1.2mm!important; line-height:1.16!important;
+    vertical-align:middle!important; white-space:normal!important; overflow-wrap:break-word!important;
+  }
+  #previewView #previewPaper .print-table th:nth-child(1), #previewView #previewPaper .print-table td:nth-child(1) { width:44%!important; text-align:left!important; }
+  #previewView #previewPaper .print-table th:nth-child(2), #previewView #previewPaper .print-table td:nth-child(2) { width:9%!important; text-align:center!important; }
+  #previewView #previewPaper .print-table th:nth-child(3), #previewView #previewPaper .print-table td:nth-child(3) { width:9%!important; text-align:center!important; }
+  #previewView #previewPaper .print-table th:nth-child(4), #previewView #previewPaper .print-table td:nth-child(4) { width:19%!important; text-align:right!important; white-space:nowrap!important; }
+  #previewView #previewPaper .print-table th:nth-child(5), #previewView #previewPaper .print-table td:nth-child(5) { width:19%!important; text-align:right!important; white-space:nowrap!important; }
+  #previewView #previewPaper .print-summary { width:58%!important; margin:2.5mm 0 0 auto!important; font-size:7pt!important; }
+  #previewView #previewPaper .print-summary div { padding:1mm 1.5mm!important; }
+  #previewView #previewPaper .print-summary .p-total { font-size:10pt!important; margin:1mm 0!important; }
+  #previewView #previewPaper .print-notes { margin-top:2mm!important; font-size:7pt!important; }
+  #previewView #previewPaper .print-signatures { margin-top:8mm!important; font-size:7pt!important; break-inside:avoid!important; }
+}
+</style>
+
 </head><body>
 <header><div class="brand"><img class="brand-logo" src="logo-bud-wel.png" alt="Logo BUD-WEL"><div class="brand-copy"><h1>BUD-WEL · Wyceny</h1><small>Prosty kosztorys robocizny</small></div></div><div class="header-version" aria-label="Wersja aplikacji">Wersja <strong>1.15</strong></div></header>
 <div class="wrap"><nav class="app-nav no-print" aria-label="Nawigacja">
@@ -925,7 +978,10 @@ hr{border-color:#d8e5f2!important}
 <section id="previewView" class="card preview-view" hidden>
   <div class="preview-toolbar no-print">
     <div><h2>Podgląd wyceny</h2><p class="muted">Wydruk lub zapis PDF wybierzesz z menu przeglądarki.</p></div>
-    <button type="button" class="secondary" id="backToQuote">Wróć do wyceny</button>
+    <div class="actions no-print" style="display:flex;gap:8px;flex-wrap:wrap;margin:0">
+      <button type="button" id="saveQuotePdf">Zapisz PDF / Drukuj</button>
+      <button type="button" class="secondary" id="backToQuote">Wróć do wyceny</button>
+    </div>
   </div>
   <div id="previewPaper" class="preview-paper">
   <div class="print-head">
@@ -1607,7 +1663,7 @@ $('category').onchange=renderResults;$('search').oninput=renderResults;$('add').
  setInterval(ghPoll,30000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)ghPoll();});
 
-$('previewQuote').onclick=()=>{totals();switchTab('preview');};$('backToQuote').onclick=()=>switchTab('quote');init();renderFixedCosts();calcCosts();
+$('previewQuote').onclick=()=>{totals();switchTab('preview');};$('saveQuotePdf').onclick=()=>{window.print();};$('backToQuote').onclick=()=>switchTab('quote');init();renderFixedCosts();calcCosts();
  try{autoSaveRestoring=true;const savedCurrent=localStorage.getItem('budwel_current');if(savedCurrent){const parsed=JSON.parse(savedCurrent);if(parsed&&Array.isArray(parsed.lines))setState(parsed);}}catch(e){console.warn('Nie udało się odtworzyć bieżącej wyceny',e);}finally{autoSaveRestoring=false;}saveDraftNow();
 renderCalendar();renderAppointmentList();
 if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
