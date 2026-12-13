@@ -1,0 +1,130 @@
+{
+  "format": "BUDWEL-QUOTE-ARCHIVE-1",
+  "app": "BUD-WEL",
+  "version": "1.15",
+  "name": "Pokój",
+  "createdAt": "2026-12-13T14:13:17.955Z",
+  "total": 7068,
+  "state": {
+    "fixedCosts": [],
+    "contractorId": "",
+    "client": "",
+    "place": "",
+    "clientPhone": "",
+    "clientEmail": "",
+    "clientNip": "",
+    "clientAddress": "",
+    "number": "",
+    "date": "2026-12-13",
+    "discount": "0",
+    "advance": "0",
+    "notes": "",
+    "jobDays": "1",
+    "workDaysMonth": "20",
+    "monthlyFixed": "0.00",
+    "vehicleName": "",
+    "fuelConsumption": "8",
+    "fuelPrice": "6.50",
+    "jobDistance": "0",
+    "otherCostName": "",
+    "otherCostAmount": "0",
+    "lines": [
+      {
+        "id": 1797169829254.6965,
+        "category": "Karton_gips",
+        "name": "Montaż stelaża sufitu",
+        "unit": "m²",
+        "qty": 12,
+        "price": 45
+      },
+      {
+        "id": 1797169836814.5708,
+        "category": "Karton_gips",
+        "name": "Montaż płyt GK na suficie",
+        "unit": "m²",
+        "qty": 12,
+        "price": 45
+      },
+      {
+        "id": 1797169840824.9077,
+        "category": "Karton_gips",
+        "name": "Ułożenie wełny sufit",
+        "unit": "m²",
+        "qty": 12,
+        "price": 20
+      },
+      {
+        "id": 1797169849073.4365,
+        "category": "Karton_gips",
+        "name": "Montaż stelaża sciany",
+        "unit": "m²",
+        "qty": 10,
+        "price": 35
+      },
+      {
+        "id": 1797169865096.508,
+        "category": "Karton_gips",
+        "name": "Montaż GK na ścianie stelażowej",
+        "unit": "m²",
+        "qty": 10,
+        "price": 35
+      },
+      {
+        "id": 1797169954939.0137,
+        "category": "Karton_gips",
+        "name": "Pełne szpachlowanie ścian i sufitu",
+        "unit": "m²",
+        "qty": 46,
+        "price": 35
+      },
+      {
+        "id": 1797170210302.623,
+        "category": "Malowanie",
+        "name": "Gruntowanie  grunt wodny",
+        "unit": "m2",
+        "qty": 46,
+        "price": 3
+      },
+      {
+        "id": 1797170229833.5068,
+        "category": "Malowanie",
+        "name": "Malowanie ścian dwukrotne (farba-biała)",
+        "unit": "m2",
+        "qty": 46,
+        "price": 25
+      },
+      {
+        "id": 1797170441600.5989,
+        "category": "Karton_gips",
+        "name": "Montaż płyt gips-karton na klej",
+        "unit": "m2",
+        "qty": 25,
+        "price": 50
+      },
+      {
+        "id": 1797170565838.484,
+        "category": "PODŁOGI",
+        "name": "Zerwanie starych desek",
+        "unit": "m²",
+        "qty": 12,
+        "price": 30
+      },
+      {
+        "id": 1797170580153.6084,
+        "category": "PODŁOGI",
+        "name": "Montaż nowych legarów",
+        "unit": "mb",
+        "qty": 12,
+        "price": 25
+      },
+      {
+        "id": 1797170584598.376,
+        "category": "PODŁOGI",
+        "name": "Ułożenie wełny 15 cm między legarami",
+        "unit": "m²",
+        "qty": 12,
+        "price": 20
+      }
+    ]
+  }
+}
