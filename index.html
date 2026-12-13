@@ -1101,7 +1101,7 @@ hr{border-color:#d8e5f2!important}
         <button type="button" class="secondary" id="ghArchiveRestore">Przywróć wybraną kopię</button>
       </div>
       <div class="status" id="ghStatus" role="status" aria-live="polite"></div>
-      <p class="muted" style="font-size:12px;margin-top:8px">Token jest wymagany tylko do zapisu. Na nowym urządzeniu pierwsze pobranie może wymagać potwierdzenia. Po pierwszej synchronizacji nowe wersje będą pobierane automatycznie, jeśli na urządzeniu nie ma lokalnych, niezapisanych zmian.</p>
+      <p class="muted" style="font-size:12px;margin-top:8px">Token jest wymagany tylko do zapisu. Na nowym urządzeniu pierwsze pobranie może wymagać potwierdzenia. Synchronizacja jest wyłącznie ręczna. Aplikacja nie sprawdza GitHuba w tle i niczego sama nie pobiera ani nie wysyła.</p>
       <div class="soft-panel" id="quoteCloudArchive" style="margin-top:18px;padding:14px;border:1px solid #dce5ef;border-radius:14px;background:#f8fafd">
         <h3 style="margin-top:0">Archiwum gotowych wycen · GitHub</h3>
         <p class="muted">Osobne archiwum wycen dostępne z Maca i iPada. Korzysta z tego samego tokenu GitHub co kopie cennika. Zapis roboczy na urządzeniu nadal działa niezależnie.</p>
@@ -1118,7 +1118,7 @@ hr{border-color:#d8e5f2!important}
   <details class="settings-section"><summary><span class="section-title">Baza klientów i kontrahentów</span><span class="section-hint">Dane kontaktowe i odległości</span></summary>
   <section class="contractor-manager">
     <h3>Baza kontrahentów</h3>
-    <p class="muted">Dodaj klienta raz, a przy kolejnej wycenie wybierz go z listy. Dane zostaną automatycznie uzupełnione. Baza synchronizuje się z GitHubem po zapisaniu zmian.</p>
+    <p class="muted">Dodaj klienta raz, a przy kolejnej wycenie wybierz go z listy. Dane zostaną automatycznie uzupełnione. Baza jest zapisywana lokalnie. Trafi do kopii całej aplikacji dopiero po ręcznym wybraniu „Zapisz wszystko w GitHub”.</p>
     <div class="fields">
       <div><label>Nazwa / imię i nazwisko</label><input id="conName" placeholder="np. Jan Kowalski / Firma ABC"></div>
       <div><label>Telefon</label><input id="conPhone" type="tel" placeholder="Telefon kontaktowy"></div>
@@ -1128,7 +1128,7 @@ hr{border-color:#d8e5f2!important}
       <div><label>Odległość od bazy (km, w jedną stronę)</label><input id="conDistance" type="number" min="0" step="0.1" placeholder="np. 30"></div>
     </div>
     <div class="actions"><button id="saveContractor" type="button">+ Zapisz kontrahenta</button><button class="secondary" id="clearContractorForm" type="button">Wyczyść formularz</button></div>
-    <div class="actions"><button type="button" class="secondary" id="contractorCloudRefresh">Pobierz / odśwież wspólną bazę z GitHub</button></div><div class="status" id="contractorCloudStatus" role="status" aria-live="polite">Baza klientów jest zapisywana lokalnie na tym urządzeniu.</div><p class="muted" style="font-size:12px">Uwaga: repozytorium jest publiczne. Nazwy, NIP-y, telefony, adresy i e-maile zapisane w bazie mogą być odczytane przez inne osoby. Do prawdziwych danych klientów zalecane jest repozytorium prywatne.</p><div id="contractorList" class="contractor-list"></div>
+    <div class="status" id="contractorCloudStatus" role="status" aria-live="polite">Baza kontrahentów jest zapisywana wyłącznie lokalnie. Zostanie przeniesiona na inne urządzenie razem z ręcznie utworzoną kopią całej aplikacji.</div><p class="muted" style="font-size:12px">Uwaga: repozytorium jest publiczne. Nazwy, NIP-y, telefony, adresy i e-maile zapisane w bazie mogą być odczytane przez inne osoby. Do prawdziwych danych klientów zalecane jest repozytorium prywatne.</p><div id="contractorList" class="contractor-list"></div>
   </section>
   </details>
   <div class="settings-grid">
@@ -1247,7 +1247,7 @@ function loadContractors(){
  try{contractors=JSON.parse(localStorage.getItem('budwel_contractors')||'[]');if(!Array.isArray(contractors))contractors=[];}catch(e){contractors=[];}
  refreshContractorSelect();renderContractorList();
 }
-function saveContractors(){localStorage.setItem('budwel_contractors',JSON.stringify(contractors));refreshContractorSelect();renderContractorList();if(typeof pushContractorsCloud==='function')return pushContractorsCloud();return Promise.resolve(false);}
+function saveContractors(){localStorage.setItem('budwel_contractors',JSON.stringify(contractors));refreshContractorSelect();renderContractorList();return Promise.resolve(true);}
 function refreshContractorSelect(){
  const sel=$('contractorSelect');if(!sel)return;
  const selected=sel.value;
@@ -1270,11 +1270,10 @@ $('saveContractor').onclick=async()=>{
  btn.disabled=true;btn.textContent='Zapisywanie…';
  clientCloudStatus('Zapisuję kontrahenta na tym urządzeniu…');
  try{
-   const syncResult=saveContractors();
+   saveContractors();
    clearContractorForm();
-   clientCloudStatus('✓ Kontrahent zapisany lokalnie. Wysyłam wspólną bazę na GitHub…');
-   await syncResult;
- }catch(e){clientCloudStatus('Kontrahent zapisany lokalnie, ale synchronizacja nie powiodła się: '+e.message,true);}
+   clientCloudStatus('✓ Kontrahent zapisany wyłącznie na tym urządzeniu. Zostanie uwzględniony w kopii całej aplikacji, gdy ją ręcznie zapiszesz.');
+ }catch(e){clientCloudStatus('Nie udało się zapisać kontrahenta lokalnie: '+e.message,true);}
  finally{btn.disabled=false;btn.textContent=oldLabel;}
 };
 $('clearContractorForm').onclick=clearContractorForm;
@@ -1541,7 +1540,7 @@ $('category').onchange=renderResults;$('search').oninput=renderResults;$('add').
  async function clientsCloudWrite(token,list){await ghEnsureBranch(token);const payload=JSON.stringify({format:'BUDWEL-CLIENTS-1',updatedAt:new Date().toISOString(),clients:list},null,2);await ghPutFile(GH_CLIENTS_FILE,token,payload,'BUD-WEL 1.15: aktualizacja wspólnej bazy klientów');}
  async function pushContractorsCloud(){if(clientsCloudBusy){clientCloudStatus('Synchronizacja kontrahentów już trwa. Poczekaj na jej zakończenie.');return false;}const token=ghTokenRequired();if(!token){clientCloudStatus('✓ Kontrahent zapisany lokalnie. Nie wysłano go na GitHub — wklej token w sekcji Synchronizacja z GitHub.',true);return false;}clientsCloudBusy=true;clientCloudStatus('Wysyłam bazę kontrahentów na GitHub…');try{await clientsCloudWrite(token,contractors);clientCloudStatus('✓ Kontrahent zapisany na GitHub. Wspólna baza jest dostępna na pozostałych urządzeniach.');return true;}catch(e){clientCloudStatus('Kontrahent zapisany lokalnie, ale nie udało się wysłać go na GitHub: '+e.message,true);return false;}finally{clientsCloudBusy=false;}}
  async function refreshContractorsCloud(){if(clientsCloudBusy)return;const token=ghTokenRequired();if(!token){clientCloudStatus('Baza klientów działa lokalnie. Wklej token GitHub, aby pobrać wspólną bazę.',true);return;}clientsCloudBusy=true;try{const remote=await clientsCloudRead(token);if(remote===null){if(contractors.length){await clientsCloudWrite(token,contractors);clientCloudStatus('Utworzono wspólną bazę klientów na GitHub.');}else clientCloudStatus('Wspólna baza klientów jest gotowa. Dodaj pierwszego kontrahenta.');}else{contractors=remote;localStorage.setItem('budwel_contractors',JSON.stringify(contractors));refreshContractorSelect();renderContractorList();clientCloudStatus('✓ Pobrano '+contractors.length+' klientów z GitHub.');}}catch(e){clientCloudStatus('Nie udało się pobrać bazy klientów: '+e.message,true);}finally{clientsCloudBusy=false;}}
- $('contractorCloudRefresh')?.addEventListener('click',refreshContractorsCloud);
+ // Brak osobnej synchronizacji kontrahentów — dane wchodzą do pełnej kopii aplikacji.
 
  $('ghTest').onclick=async()=>{
    const token=$('ghToken').value.trim();if($('ghRemember').checked)ghRememberToken();
@@ -1659,17 +1658,29 @@ $('category').onchange=renderResults;$('search').oninput=renderResults;$('add').
  $('ghPull').onclick=()=>ghPull(true);
  let ghPolling=false;
  async function ghPoll(){
+   // Automatyczne sprawdzanie jest tylko informacyjne. Nie podmieniamy bazy
+   // i nie przeładowujemy strony w trakcie pracy użytkownika.
    if(ghPolling||document.hidden)return;
    ghPolling=true;
-   try{await ghPull(false);}finally{ghPolling=false;}
+   try{
+     const backup=await ghReadRemote();
+     if(!backup)return;
+     const remoteFingerprint=await ghFingerprintStorage(backup.storage);
+     const localFingerprint=await ghFingerprint();
+     if(remoteFingerprint!==localFingerprint){
+       const baseline=localStorage.getItem(GH_BASELINE_KEY);
+       if(localFingerprint===baseline){
+         ghStatus('Dostępna jest nowsza baza na GitHub. Pobierz ją ręcznie przyciskiem „Pobierz dane z GitHub”, gdy będziesz gotowy.');
+       }else{
+         ghStatus('Na GitHub jest inna baza, ale masz też lokalne zmiany. Automatycznie niczego nie podmieniam.');
+       }
+     }
+   }catch(e){console.warn('Automatyczne sprawdzanie aktualizacji:',e);}
+   finally{ghPolling=false;}
  }
- // Na nowym urządzeniu odbiór jest publiczny; pierwsze pobranie zatwierdza użytkownik.
- setTimeout(ghLoadArchives,2500);
- setTimeout(refreshContractorsCloud,1800);
- setInterval(()=>{if(!document.hidden)refreshContractorsCloud();},60000);
- setTimeout(ghPoll,5000);
- setInterval(ghPoll,30000);
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)ghPoll();});
+ // Synchronizacja GitHub jest całkowicie ręczna.
+ // Nie uruchamiamy odpytywania w tle, automatycznego pobierania ani wysyłania.
+ // Listę kopii użytkownik odświeża przyciskiem, a kopię zapisuje/przywraca świadomie.
 
 $('previewQuote').onclick=()=>{totals();switchTab('preview');};$('backToQuote').onclick=()=>switchTab('quote');init();renderFixedCosts();calcCosts();
  try{autoSaveRestoring=true;const savedCurrent=localStorage.getItem('budwel_current');if(savedCurrent){const parsed=JSON.parse(savedCurrent);if(parsed&&Array.isArray(parsed.lines))setState(parsed);}}catch(e){console.warn('Nie udało się odtworzyć bieżącej wyceny',e);}finally{autoSaveRestoring=false;}saveDraftNow();
